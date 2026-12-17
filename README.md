@@ -23,6 +23,7 @@ The even case and the bound T(n,3) ≤ n + 2 have a short human proof. The odd c
 | `prefix4.cpp` | Exhaustive list of admissible 4-row prefixes (profile bounds for odd n) | `g++ -O2 -std=c++17 -o prefix4 prefix4.cpp && ./prefix4 41` | 1162 prefixes of length 41 |
 | `auto4two.cpp` | 4-row prefix lemma: two-speed product automaton (copy B two columns per step, copy A one) | `g++ -O2 -std=c++17 -o auto4two auto4two.cpp && ./auto4two 10 6` | `... extends 6 more steps: 0`; with `TRACE=pre41.txt` (made by `ALL=1 ./prefix4 41`, lines starting with two spaces) all 1162 real prefixes accepted; with `NOMID=1` ~3·10^5 violations |
 | `auto4fin.cpp` | Odd n: no complete configuration with n+2 points survives | `g++ -O2 -std=c++17 -o auto4fin auto4fin.cpp && ./auto4fin 10 6` | `surviving all checks: 0`; with `NOEND=1`: 2656 |
+| `verify4.py` | Independent check of T(n,4) for n ≤ 63 (Python; distance-multiset isosceles test, two-sided profile pruning) | `python verify4.py 4 63` | same values as `strip 4 63`; excess 3,2,…,2,1,2,2, then 2/1 for even/odd n ≥ 14 (~20 min) |
 | `prefix_check.py` | Independent re-implementation of the prefix enumeration | `python prefix_check.py 26` | 8/7 prefixes per length, tails periodic |
 
 ## Notes

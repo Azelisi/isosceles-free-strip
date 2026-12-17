@@ -104,16 +104,15 @@ int main(int argc, char** argv) {
     auto colsRead = [&](int s) { return (int)(id2s[s] >> 64) & 31; };
     auto jOf = [&](int s) { return (int)(id2s[s] >> 76) & 31; };
     int D = C, QMAX = 8;
-    struct K { uint64_t a, b, c; bool operator==(const K& o) const { return a == o.a && b == o.b && c == o.c; } };
-    struct KH { size_t operator()(const K& k) const { return k.a * 0x9E3779B97F4A7C15ULL ^ (k.b + 0x632BE59BD9B4E019ULL) * 0xBF58476D1CE4E5B9ULL ^ k.c * 0x94D049BB133111EBULL; } };
+    struct K { uint64_t a, b, c, d; bool operator==(const K& o) const { return a == o.a && b == o.b && c == o.c && d == o.d; } };
+    struct KH { size_t operator()(const K& k) const { return k.a * 0x9E3779B97F4A7C15ULL ^ (k.b + 0x632BE59BD9B4E019ULL) * 0xBF58476D1CE4E5B9ULL ^ k.c * 0x94D049BB133111EBULL ^ (k.d + 0x2545F4914F6CDD1DULL) * 0xD6E8FEB86659FD93ULL; } };
     struct PS_ { int a, b, c1, ph; uint64_t head, qu; };
     unordered_map<K, int, KH> pid;
     vector<PS_> pst;
     vector<vector<pair<int, char>>> padj;
     vector<array<int, 4>> ppar; vector<vector<array<int, 3>>> plab;
     auto getP = [&](const PS_& x, array<int, 4> pr) {
-        K key{((uint64_t)x.a << 32) | (uint64_t)x.b, ((uint64_t)x.c1 << 8) | (uint64_t)x.ph, x.head ^ (x.qu * 0x100000000ULL) ^ (x.qu >> 32) * 0x10000000000000ULL};
-        key.c = x.head; key.b = ((uint64_t)x.c1 << 8) | (uint64_t)x.ph | (x.qu << 12);
+        K key{((uint64_t)x.a << 32) | (uint64_t)x.b, ((uint64_t)x.c1 << 8) | (uint64_t)x.ph, x.head, x.qu};
         auto it = pid.find(key);
         if (it != pid.end()) return it->second;
         int id = pst.size();
@@ -121,9 +120,9 @@ int main(int argc, char** argv) {
         return id;
     };
     for (auto [t, c] : adj[0]) getP({t, t, c, 0, (uint64_t)c, 0}, {-1, c, c, -1});
-    long long edges = 0, overflows = 0;
+    long long edges = 0, overflows = 0; int maxq = 0;
     for (size_t i = 0; i < pst.size(); i++) {
-        PS_ cur = pst[i];
+        PS_ cur = pst[i]; maxq = max(maxq, (int)(cur.qu & 15));
         if (jOf(cur.b) == 0) continue;
         int a = cur.a, b = cur.b, c1 = cur.c1, ph = cur.ph;
         int pb = colsRead(b), qa = colsRead(a) + 1;
@@ -194,7 +193,7 @@ int main(int argc, char** argv) {
         if (pst.size() > 30000000) { printf("too many product states\n"); return 0; }
     }
     int PS = pst.size();
-    printf("product states=%d edges=%lld queue overflows=%lld\n", PS, edges, overflows);
+    printf("product states=%d edges=%lld queue overflows=%lld max queue length=%d\n", PS, edges, overflows, maxq);
     if (getenv("TRACE")) {
         string str = getenv("TRACE");
         auto hx = [&](int i) { char ch = str[i]; return ch <= 57 ? ch - 48 : ch - 87; };
