@@ -1,0 +1,6 @@
+*.exe
+strip
+equality
+prefix
+*.txt
+__pycache__/

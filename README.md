@@ -1,0 +1,35 @@
+# Isosceles-free subsets of the 3 × n grid
+
+Code accompanying the note *Isosceles-free subsets of the 3 × n grid* by Egor Markin.
+
+Let T(n,k) be the largest number of points of the n × k integer grid such that no three of them form an isosceles triangle of positive area ([OEIS A271914](https://oeis.org/A271914)). The note proves Wu's conjecture:
+
+> for n ≥ 5, T(n,3) = n + 2 if n is even and T(n,3) = n + 1 if n is odd.
+
+The even case and the bound T(n,3) ≤ n + 2 have a short human proof. The odd case is an induction. One step of it (the prefix lemma) and the base cases n ≤ 25 rely on the computations below.
+
+## Files
+
+| File | What it checks | Command | Expected result |
+|---|---|---|---|
+| `strip.cpp` | Exact values T(n,k) by branch and bound with a "Russian doll" bound | `g++ -O2 -o strip strip.cpp && ./strip 3 61` | `T = n+2` (even n), `n+1` (odd n) for 5 ≤ n ≤ 61 |
+| `small_values.py` | T(k,3) for k ≤ 6 by brute force over all subsets | `python small_values.py` | 3, 4, 4, 5, 6, 8 |
+| `automaton.py` | Independent check of T(n,3) ≤ n + 2: a transfer matrix that forbids only triangles spanning at most 3 columns | `python automaton.py 3` | `sup excess = 2` |
+| `equality.cpp` | Equality lemma: with no outer pair, d − e = 2 forces conditions (1)–(4) | `g++ -O2 -o equality equality.cpp && ./equality` | overall max 2, max with a violated condition 1 |
+| `prefix.cpp` | Prefix lemma: admissible prefixes, tail periodicity, and the "local window + two far rules" test against the full test | `g++ -O2 -o prefix prefix.cpp && ./prefix 150` | `mismatches=0 tail-period-violations=0 impure-prefixes=0` |
+| `prefix_check.py` | Independent re-implementation of the prefix enumeration | `python prefix_check.py 26` | 8/7 prefixes per length, tails periodic |
+
+## Notes
+
+- `strip <rows> <maxN> [enumFrom]` prints T(n, rows) for n = 1..maxN. If `enumFrom` is given, it also lists all optimal configurations for n ≥ enumFrom.
+- Environment variable `SPAN=w` forbids only triangles spanning at most w columns. `BSCAN=1` prints the maximum size for each fixed size of the middle row.
+- `strip.cpp` uses `bitset<256>`, so rows × n must be at most 255.
+- Do not compile with `-march=native` under MinGW on Windows: AVX stack alignment there can crash the program.
+
+## Acknowledgement
+
+The proof and this code were developed with the assistance of an AI system (Claude, Anthropic).
+
+## License
+
+MIT, see `LICENSE`.
