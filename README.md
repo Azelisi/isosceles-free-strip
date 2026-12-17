@@ -25,6 +25,7 @@ The even case and the bound T(n,3) ≤ n + 2 have a short human proof. The odd c
 | `auto4two.cpp` | 4-row prefix lemma: two-speed product automaton (copy B two columns per step, copy A one) | `g++ -O2 -std=c++17 -o auto4two auto4two.cpp && ./auto4two 10 6` | `... extends 6 more steps: 0`; with `TRACE=pre41.txt` (made by `ALL=1 ./prefix4 41`, lines starting with two spaces) all 1162 real prefixes accepted; with `NOMID=1` ~3·10^5 violations |
 | `auto4fin.cpp` | Odd n: no complete configuration with n+2 points survives | `g++ -O2 -std=c++17 -o auto4fin auto4fin.cpp && ./auto4fin 10 6` | `surviving all checks: 0`; with `NOEND=1`: 2656 |
 | `verify4.py` | Independent check of T(n,4) for n ≤ 63 (Python; distance-multiset isosceles test, two-sided profile pruning) | `python verify4.py 4 63` | same values as `strip 4 63`; excess 3,2,…,2,1,2,2, then 2/1 for even/odd n ≥ 14 (~20 min) |
+| `check_two.cpp` | Independent certificate checker for both two-speed automata: recomputes all base and product transitions from the rules and checks that the certificate contains the start states, is closed, and has no bad state | `CERT=cert_pre.bin ./auto4two 10 6`, `CERT=cert_fin.bin ./auto4fin 10 6`, then `./check_two pre 10 cert_pre.bin` and `./check_two fin 10 cert_fin.bin` | both `CERTIFICATE ACCEPTED` (32,305 and 829,796 states; 41,892 and 1,098,880 transitions); dropping one state is rejected |
 | `prefix_check.py` | Independent re-implementation of the prefix enumeration | `python prefix_check.py 26` | 8/7 prefixes per length, tails periodic |
 
 ## Notes

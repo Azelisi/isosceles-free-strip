@@ -1,4 +1,4 @@
-#include <bits/stdc++.h>
+﻿#include <bits/stdc++.h>
 using namespace std;
 
 const int R = 4;
@@ -55,7 +55,7 @@ int main(int argc, char** argv) {
     C = atoi(argv[2]);
     LOW = R * W == 64 ? ~0ULL : (1ULL << (R * W)) - 1;
     auto pack = [&](uint64_t win, int kk, int E, int s0, int s1, int j) {
-        return (u128)win | ((u128)(kk | (E << 5) | (s0 << 8) | (s1 << 10) | (j << 12)) << 64);
+        return (u128)win | ((u128)(kk | ((E + 1) << 5) | (s0 << 8) | (s1 << 10) | (j << 12)) << 64);
     };
     auto tval = [](int r) { return r == 1 ? 3 : r <= 10 ? 2 : r == 11 ? 1 : 2; };
     vector<u128> id2s;
@@ -72,7 +72,7 @@ int main(int argc, char** argv) {
     for (size_t i = 0; i < id2s.size(); i++) {
         u128 s = id2s[i];
         uint64_t win = (uint64_t)s; uint32_t meta = (uint32_t)(s >> 64);
-        int kk = meta & 31, E = meta >> 5 & 7, st0 = meta >> 8 & 3, st1 = meta >> 10 & 3, jj = meta >> 12 & 31;
+        int kk = meta & 31, E = (int)(meta >> 5 & 7) - 1, st0 = meta >> 8 & 3, st1 = meta >> 10 & 3, jj = meta >> 12 & 31;
         if (jj == 0) continue;
         int pos = kk < KCAP ? kk + 1 : KCAP + ((kk - KCAP + 1) & 1);
         int realPosParity = pos & 1;
@@ -80,7 +80,7 @@ int main(int argc, char** argv) {
             int e = E + __builtin_popcount(c) - 1;
             int up = pos < KCAP ? tUp(pos) : (realPosParity ? 1 : 2);
             if (jj == 1) up = 2;
-            if (e > up || e < 0) continue;
+            if (e > up) continue;
             vector<int> nj;
             if (jj == 31) { if (e >= (realPosParity ? 0 : 1)) nj.push_back(31); if (e >= 2 - tval(14)) nj.push_back(14); }
             else { int r = jj - 1; if (r == 0 ? e == 2 : e >= 2 - tval(r)) nj.push_back(r); }
@@ -192,7 +192,18 @@ int main(int argc, char** argv) {
             }
         if (pst.size() > 30000000) { printf("too many product states\n"); return 0; }
     }
-    int PS = pst.size();
+    if (getenv("CERT")) {
+        FILE* fo = fopen(getenv("CERT"), "wb");
+        for (auto& x : pst) {
+            u128 A = id2s[x.a], B = id2s[x.b];
+            uint64_t al = (uint64_t)A, bl = (uint64_t)B; uint32_t am = (uint32_t)(A >> 64), bm = (uint32_t)(B >> 64);
+            unsigned char c1 = x.c1, ph = x.ph;
+            fwrite(&al, 8, 1, fo); fwrite(&am, 4, 1, fo); fwrite(&bl, 8, 1, fo); fwrite(&bm, 4, 1, fo);
+            fwrite(&c1, 1, 1, fo); fwrite(&ph, 1, 1, fo); fwrite(&x.head, 8, 1, fo); fwrite(&x.qu, 8, 1, fo);
+        }
+        fclose(fo);
+        printf("certificate: %zu product states written\n", pst.size());
+    }    int PS = pst.size();
     printf("product states=%d edges=%lld queue overflows=%lld max queue length=%d\n", PS, edges, overflows, maxq);
     if (getenv("TRACE")) {
         string str = getenv("TRACE");
@@ -203,7 +214,7 @@ int main(int argc, char** argv) {
         for (int m = 1; 2 * m < (int)str.size(); m++) {
             set<int> nx;
             for (int u : cur) for (size_t e = 0; e < padj[u].size(); e++) { auto& l = plab[u][e]; if (l[0] == hx(m) && l[1] == hx(2 * m - 1) && l[2] == hx(2 * m)) nx.insert(padj[u][e].first); }
-            printf("step %d: %zu states", m, nx.size()); for (int u : nx) printf(" [j=%d E=%d]", jOf(pst[u].b), (int)(id2s[pst[u].b] >> 69) & 7); printf("\n");
+            printf("step %d: %zu states", m, nx.size()); for (int u : nx) printf(" [j=%d E=%d]", jOf(pst[u].b), ((int)(id2s[pst[u].b] >> 69) & 7) - 1); printf("\n");
             cur = nx;
         }
     }
@@ -219,6 +230,8 @@ int main(int argc, char** argv) {
     }
     printf("W=%d: complete odd-length configurations with excess 2 surviving all checks: %lld\n", W, acc);
 }
+
+
 
 
 

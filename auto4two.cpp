@@ -1,4 +1,4 @@
-#include <bits/stdc++.h>
+﻿#include <bits/stdc++.h>
 using namespace std;
 
 const int R = 4;
@@ -181,7 +181,18 @@ int main(int argc, char** argv) {
             }
         if (pst.size() > 30000000) { printf("too many product states\n"); return 0; }
     }
-    int PS = pst.size();
+    if (getenv("CERT")) {
+        FILE* fo = fopen(getenv("CERT"), "wb");
+        for (auto& x : pst) {
+            u128 A = id2s[x.a], B = id2s[x.b];
+            uint64_t al = (uint64_t)A, bl = (uint64_t)B; uint32_t am = (uint32_t)(A >> 64), bm = (uint32_t)(B >> 64);
+            unsigned char c1 = x.c1, ph = x.ph;
+            fwrite(&al, 8, 1, fo); fwrite(&am, 4, 1, fo); fwrite(&bl, 8, 1, fo); fwrite(&bm, 4, 1, fo);
+            fwrite(&c1, 1, 1, fo); fwrite(&ph, 1, 1, fo); fwrite(&x.head, 8, 1, fo); fwrite(&x.qu, 8, 1, fo);
+        }
+        fclose(fo);
+        printf("certificate: %zu product states written\n", pst.size());
+    }    int PS = pst.size();
     printf("product states=%d edges=%lld queue overflows=%lld max queue length=%d\n", PS, edges, overflows, maxq);
     vector<int> pc(PS, 0);
     for (int s = 0; s < PS; s++) if (pst[s].ph == 7 || pst[s].ph == 15) pc[s] = 1;
@@ -224,6 +235,7 @@ int main(int argc, char** argv) {
             }
     printf("W=%d: first non-single B-column at position >= 11 that extends %d more steps: %lld\n", W, D, pv);
 }
+
 
 
 
