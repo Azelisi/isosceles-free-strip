@@ -1,6 +1,6 @@
-# Isosceles-free subsets of the 3 × n grid
+# Isosceles-free subsets of the 3 × n and 4 × n grids
 
-Code accompanying the note *Isosceles-free subsets of the 3 × n grid* by Egor Markin.
+Code accompanying the note *Isosceles-free subsets of the 3 × n and 4 × n grids* by Egor Markin.
 
 Let T(n,k) be the largest number of points of the n × k integer grid such that no three of them form an isosceles triangle of positive area ([OEIS A271914](https://oeis.org/A271914)). The note proves Wu's conjecture:
 
