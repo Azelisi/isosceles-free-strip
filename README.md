@@ -6,7 +6,7 @@ Let T(n,k) be the largest number of points of the n × k integer grid such that 
 
 > for n ≥ 5, T(n,3) = n + 2 if n is even and T(n,3) = n + 1 if n is odd.
 
-The note also proves T(n,4) ≤ n+2 for all n ≥ 2 (Wu's Conjecture 1 for four rows), by the automaton in `auto4.cpp`.
+The note also determines T(n,4): for n ≥ 14 it is n+2 for even n and n+1 for odd n. The bound T(n,4) ≤ n+2 (Wu's Conjecture 1 for four rows) is `auto4.cpp`; the odd case is `auto4two.cpp` + `auto4fin.cpp` (`auto4pre.cpp` is the one-speed version, which is not sufficient).
 
 The even case and the bound T(n,3) ≤ n + 2 have a short human proof. The odd case is an induction. One step of it (the prefix lemma) and the base cases n ≤ 25 rely on the computations below.
 
@@ -20,6 +20,9 @@ The even case and the bound T(n,3) ≤ n + 2 have a short human proof. The odd c
 | `equality.cpp` | Equality lemma: with no outer pair, d − e = 2 forces conditions (1)–(4) | `g++ -O2 -o equality equality.cpp && ./equality` | overall max 2, max with a violated condition 1 |
 | `prefix.cpp` | Prefix lemma: admissible prefixes, tail periodicity, and the "local window + two far rules" test against the full test | `g++ -O2 -o prefix prefix.cpp && ./prefix 150` | `mismatches=0 tail-period-violations=0 impure-prefixes=0` |
 | `auto4.cpp` | T(n,4) ≤ n+2 for all n ≥ 2: automaton forbidding triangles of extent ≤ 10 plus all split-pair triangles (x,y),(x,y+2),(z,y+1) | `g++ -O2 -std=c++17 -o auto4 auto4.cpp && ./auto4 4 10 3` | `sup excess = 3, for n>=2: 2` (about 4.4M states, ~1–2 min) |
+| `prefix4.cpp` | Exhaustive list of admissible 4-row prefixes (profile bounds for odd n) | `g++ -O2 -std=c++17 -o prefix4 prefix4.cpp && ./prefix4 41` | 1162 prefixes of length 41 |
+| `auto4two.cpp` | 4-row prefix lemma: two-speed product automaton (copy B two columns per step, copy A one) | `g++ -O2 -std=c++17 -o auto4two auto4two.cpp && ./auto4two 10 6` | `... extends 6 more steps: 0`; with `TRACE=pre41.txt` (made by `ALL=1 ./prefix4 41`, lines starting with two spaces) all 1162 real prefixes accepted; with `NOMID=1` ~3·10^5 violations |
+| `auto4fin.cpp` | Odd n: no complete configuration with n+2 points survives | `g++ -O2 -std=c++17 -o auto4fin auto4fin.cpp && ./auto4fin 10 6` | `surviving all checks: 0`; with `NOEND=1`: 2656 |
 | `prefix_check.py` | Independent re-implementation of the prefix enumeration | `python prefix_check.py 26` | 8/7 prefixes per length, tails periodic |
 
 ## Notes
