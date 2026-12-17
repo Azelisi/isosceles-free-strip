@@ -4,3 +4,4 @@ equality
 prefix
 *.txt
 __pycache__/
+*.bin

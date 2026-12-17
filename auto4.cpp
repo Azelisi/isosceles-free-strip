@@ -79,9 +79,11 @@ int main(int argc, char** argv) {
         int mx = INT_MIN;
         int mx2 = INT_MIN; for (auto& kv : F) { mx = max(mx, kv.second); if ((kv.first >> (SH + 1) & 3) == 2) mx2 = max(mx2, kv.second); }
         if (mx > 40) { uint64_t best = 0; for (auto& kv : F) if (kv.second == mx) best = kv.first; vector<int> cs; uint64_t cur = best; for (int i = 0; i < 60 && PR.count(cur); i++) { cs.push_back(PR[cur].second); cur = PR[cur].first; } reverse(cs.begin(), cs.end()); for (int y = R - 1; y >= 0; y--) { for (int c : cs) putchar(c >> y & 1 ? 88 : 46); putchar(10); } printf("R=%d W=%d mode=%d states=%zu: unbounded\n", R, W, NOPAIR, F.size()); return 0; }
+        if (!ch && getenv("CERT")) { FILE* fo = fopen(getenv("CERT"), "wb"); for (auto& kv : F) { uint64_t st = kv.first; signed char f = (signed char)kv.second; fwrite(&st, 8, 1, fo); fwrite(&f, 1, 1, fo); } fclose(fo); printf("certificate: %zu states written\n", F.size()); }
         if (!ch) { if (getenv("SHOW")) { uint64_t best = 0; for (auto& kv : F) if ((kv.first >> (SH + 1) & 3) == 2 && kv.second == mx2) { best = kv.first; break; } vector<int> cs; uint64_t cur = best; for (int i = 0; i < 80 && PR.count(cur); i++) { cs.push_back(PR[cur].second); cur = PR[cur].first; } reverse(cs.begin(), cs.end()); for (int y = R - 1; y >= 0; y--) { for (int c : cs) putchar(c >> y & 1 ? 88 : 46); putchar(10); } } printf("R=%d W=%d mode=%d states=%zu: sup excess = %d, for n>=2: %d (rounds %d)\n", R, W, NOPAIR, F.size(), mx, mx2, rounds); return 0; }
     }
 }
+
 
 
 
