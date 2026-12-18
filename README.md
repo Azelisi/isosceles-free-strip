@@ -8,6 +8,8 @@ Let T(n,k) be the largest number of points of the n × k integer grid such that 
 
 The note also determines T(n,4): for n ≥ 14 it is n+2 for even n and n+1 for odd n. The bound T(n,4) ≤ n+2 (Wu's Conjecture 1 for four rows) is `auto4.cpp`; the odd case is `auto4two.cpp` + `auto4fin.cpp` (`auto4pre.cpp` is the one-speed version, which is not sufficient).
 
+Wu's Conjecture 1 (T(n,k) ≤ n+k−2 for even n and k ≥ 2n) is false for n = 6: T(6,12) = 17 and T(6,17) = 22 exceed k+4. These values are already in the b-file of A271914; `check_six.py` verifies the two witnesses. By `strip 6 75`, T(6,k) ≤ k+4 for 18 ≤ k ≤ 75 and T(6,k) = k+3 for 35 ≤ k ≤ 75.
+
 The even case and the bound T(n,3) ≤ n + 2 have a short human proof. The odd case is an induction. One step of it (the prefix lemma) and the base cases n ≤ 25 rely on the computations below.
 
 ## Files
@@ -26,13 +28,14 @@ The even case and the bound T(n,3) ≤ n + 2 have a short human proof. The odd c
 | `auto4fin.cpp` | Odd n: no complete configuration with n+2 points survives | `g++ -O2 -std=c++17 -o auto4fin auto4fin.cpp && ./auto4fin 10 6` | `surviving all checks: 0`; with `NOEND=1` (final check of the triangle (1,y),(n,y),(m,z) switched off): 2656 |
 | `verify4.py` | Independent check of T(n,4) for n ≤ 63 (Python; distance-multiset isosceles test, two-sided profile pruning) | `python verify4.py 4 63` | same values as `strip 4 63`; excess 3,2,…,2,1,2,2, then 2/1 for even/odd n ≥ 14 (~20 min) |
 | `check_two.cpp` | Independent certificate checker for both two-speed automata: recomputes all base and product transitions from the rules and checks that the certificate contains the start states, is closed, and has no bad state | `CERT=cert_pre.bin ./auto4two 10 6`, `CERT=cert_fin.bin ./auto4fin 10 6`, then `./check_two pre 10 cert_pre.bin` and `./check_two fin 10 cert_fin.bin` | both `CERTIFICATE ACCEPTED` (32,305 and 829,796 states; 41,892 and 1,098,880 transitions); dropping one state is rejected |
+| `check_six.py` | Counterexamples to Wu's Conjecture 1 for six rows: all triples of two explicit sets | `python check_six.py` | `6x12: 17 points, isosceles triangles: 0`; `6x17: 22 points, isosceles triangles: 0` |
 | `prefix_check.py` | Independent re-implementation of the prefix enumeration | `python prefix_check.py 26` | 8/7 prefixes per length, tails periodic |
 
 ## Notes
 
 - `strip <rows> <maxN> [enumFrom]` prints T(n, rows) for n = 1..maxN. If `enumFrom` is given, it also lists all optimal configurations for n ≥ enumFrom.
 - Environment variable `SPAN=w` forbids only triangles spanning at most w columns. `BSCAN=1` prints the maximum size for each fixed size of the middle row.
-- `strip.cpp` uses `bitset<256>`, so rows × n must be at most 255.
+- `strip.cpp` uses `bitset<256>`, so rows × n must be at most 255. For `strip 6 75` change it to `bitset<512>` and `colMask[100]` to `colMask[200]`.
 - Do not compile with `-march=native` under MinGW on Windows: AVX stack alignment there can crash the program.
 
 ## Acknowledgement
