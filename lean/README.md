@@ -1,0 +1,73 @@
+# IsoStrip: Lean 4 formalization of the hand-written lemmas of `strip3.tex`
+
+Lean 4.37.1, Mathlib `v4.37.1`. Build:
+
+```
+lake exe cache get
+lake build
+```
+
+Every theorem compiles without `sorry`; `#print axioms` shows only `propext`, `Classical.choice`
+and `Quot.sound`.
+
+## Definitions (`IsoStrip/Basic.lean`)
+
+- a point is `ℤ × ℤ` (column, row); `d2` is the squared distance; `cross A B C` is twice the signed area;
+- `IsIso A B C`: `cross A B C ≠ 0` and two of the three squared side lengths are equal
+  (non-collinear points are automatically distinct);
+- `IsoFree S`: no three points of `S` satisfy `IsIso`;
+- `InStrip n k P`: `1 ≤ x ≤ n`, `0 ≤ y < k`.
+
+## Formalized lemmas
+
+| Paper label | Lean name | File | Notes |
+|---|---|---|---|
+| `lem:types` (I)–(V) | `types_I`, `types_II_a`, `types_II_b`, `types_III_a`, `types_III_b`, `types_IV`, `types_V_a`, `types_V_b` | `Types.lean` | signs `ε, δ ∈ {±1}`; each triple is shown to be a non-degenerate isosceles triangle |
+| `lem:shadow` | `shadow`, `shadow_two_rows` (core: `shadow_isIso`) | `Elementary.lean` | `p ≠ q`, `p + q = 2z`; the "heavy column" remark is the direct consequence |
+| `lem:vpair` | `vpair` | `Elementary.lean` | |
+| `lem:long` | `long_triangle_gen`, `long_triangle_four`, `long_triangle_five`, `long_triangle_six` | `Long.lean` | general `k` rows, see below |
+| `lem:cut` | `cutting` (general), `cutting_four` (paper's case) | `Cut.lean` | stated over `Finset`, see below |
+| `lem:fullcol` | `fullcol` | `FullCol.lean` | holds for `n ≥ 2` |
+
+### `lem:long`
+
+Extent `≥ E` means `E ≤ |Δx|` for some pair of the three points (`ExtentGE`). Type α:
+`B, C` in one row, `B.1 + C.1 = 2 A.1`; type β: `B, C` in one column, `B.2 + C.2 = 2 A.2`.
+
+- `long_triangle_gen`: all three rows in `[0, k)`, `|AB| = |AC|`, non-degenerate, and
+  extent `> (k-1)^2`, or extent `≥ (k-1)^2` when `(k-1)^2` is even (k odd) ⇒ type α or β.
+- `long_triangle_four`: `k = 4`, extent `≥ 10` (the paper's statement).
+- `long_triangle_five`: `k = 5`, extent `≥ 16` suffices.
+- Both bounds are sharp (`example`s in `Long.lean`):
+  `(0,0),(5,0),(-4,3)` has extent 9 in 4 rows, `(0,0),(8,1),(-7,4)` has extent 15 in 5 rows;
+  both are isosceles with apex `(0,0)` and are of neither type.
+
+### `lem:cut`
+
+`Admissible n k S`: `S` is in `[1,n] × [0,k)`, isosceles-free, and has no full column.
+`excess S c = |{P ∈ S : P.1 ≤ c}| - c` (the paper's `P(c)`).
+
+`cutting`: for `k ≤ t + 2`, `1 ≤ n`, `S` admissible with `|S| > n + t`, and every admissible set on
+a strip of length `m` with `1 ≤ m < n` having at most `m + t` points, we get `n ≥ 2`,
+`1 ≤ P(c) ≤ t` for `1 ≤ c ≤ n-1`, and `t < P(n) ≤ 2t`.
+`cutting_four` is the case `k = 4, t = 2`: `P(c) ∈ {1,2}` and `P(n) ∈ {3,4}`.
+The right part is translated to start at column `1` (`rightPart`); isosceles-freeness is preserved
+by `isIso_translate`.
+
+### `lem:fullcol`
+
+`fullcol`: `n ≥ 2`, `S` isosceles-free in `[1,n] × [0,4)`, column `x` full ⇒ `|S| ≤ n + 2`, and
+`|S| ≤ n + 1` if `1 < x < n`. The counting follows the paper: columns at distance 1–3 are empty
+(`fc_near`), other columns use rows 0 and 3 only (`fc_rows`, via `vpair`), a double column
+empties the columns at distance 3 (`fc_jump`), and no three consecutive double columns
+(`fc_mid`, via `shadow`). The charging argument is the abstract `one_side`, applied on each side of
+column `x` (`fc_side`).
+
+## Differences from the paper
+
+No statement needed correction. Remarks:
+
+- `lem:fullcol` is true for `n ≥ 2`, not only `n ≥ 4` (this matches `T(2,4)=4`, `T(3,4)=5`).
+- `lem:long`: the bound 10 for four rows is sharp; for five rows 16 suffices (not 17) because
+  `|h_B| + |h_C|` and `|h_B| - |h_C|` have the same parity; 16 is sharp too.
+- `lem:cut` needs the minimality only for lengths `1 ≤ m < n`; `n ≥ 2` is derived, not assumed.

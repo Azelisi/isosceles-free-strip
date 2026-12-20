@@ -1,6 +1,6 @@
-# Isosceles-free subsets of the 3 × n and 4 × n grids
+# Isosceles-free subsets of grids with three, four and five rows
 
-Code accompanying the note *Isosceles-free subsets of the 3 × n and 4 × n grids* by Egor Markin.
+Code accompanying the note *Isosceles-free subsets of grids with three, four and five rows* by Egor Markin.
 
 Let T(n,k) be the largest number of points of the n × k integer grid such that no three of them form an isosceles triangle of positive area ([OEIS A271914](https://oeis.org/A271914)). The note proves Wu's conjecture:
 
@@ -9,6 +9,8 @@ Let T(n,k) be the largest number of points of the n × k integer grid such that 
 The note also determines T(n,4): for n ≥ 14 it is n+2 for even n and n+1 for odd n. The bound T(n,4) ≤ n+2 (Wu's Conjecture 1 for four rows) is `auto4.cpp`; the odd case is `auto4two.cpp` + `auto4fin.cpp` (`auto4pre.cpp` is the one-speed version, which is not sufficient).
 
 For even n ≥ 14 the note also lists all extremal 4-row sets: exactly 2n+16 of them, in six families F1–F6 (`stripev.cpp` for n ≤ 256, then an induction using `attach.cpp`, `attsig.cpp`, `leftend.cpp`, `singw.cpp` and the two-run lemma, `twoRun.cpp`).
+
+Five rows: T(n,5) = n+2 for all n ≥ 22 (`stripev2 5 204` for n ≤ 204, about 3 min for the last value; then the symbolic search `sym5.cpp`, checked independently by `indep5.cpp`).
 
 Wu's Conjecture 1 (T(n,k) ≤ n+k−2 for even n and k ≥ 2n) is false for n = 6: T(6,12) = 17 and T(6,17) = 22 exceed k+4. These values are already in the b-file of A271914; `check_six.py` verifies the two witnesses. By `strip 6 75`, T(6,k) ≤ k+4 for 18 ≤ k ≤ 75 and T(6,k) = k+3 for 35 ≤ k ≤ 75.
 
@@ -40,6 +42,11 @@ The even case and the bound T(n,3) ≤ n + 2 have a short human proof. The odd c
 | `attsig.cpp` | Signatures of the blocks used by `attach` (last 20 columns, far rows, far-shadow table) | `g++ -O2 -std=c++17 -o attsig attsig.cpp && ./attsig 100 1000` | `signatures for l<=100: 120 ... new signatures: 0` |
 | `leftend.cpp` | Extremal sets, step 2: all left ends of length K (profile bounds, single points from column 16, empty columns only up to 14) | `g++ -O2 -std=c++17 -o leftend leftend.cpp && ./leftend 61` | `left ends 248, types 32 ... non-singleton columns beyond the allowed gap: 0; rows split into >=3 pieces: 0; rows split into 2 pieces: 0` |
 | `singw.cpp` | Extremal sets, step 3: isosceles-free words of single points; the middle (without 2 columns at each end) is a staircase | `g++ -O2 -std=c++17 -o singw singw.cpp && ./singw 64 2` | `B=2: longest word with non-staircase middle: 12` (~2 min) |
+| `sym5.cpp` | T(n,5) ≤ n+2 for n ≥ 205: symbolic search for a minimal counterexample (runs of length ≥ 16 are symbolic, 16+2t / 17+2t; α-triangles as linear constraints; Fourier–Motzkin with integer rounding) | `g++ -O2 -static -o sym5 sym5.cpp && TGT=3 NMIN=205 ./sym5` | `nodes=9768364 found=0 ... unknownFM=0` (~16 min); controls: `GUIDE="<word>" TGT=2 ./sym5` follows one extremal shape (all 328 found); `WORDS=file` realizes symbolic words and checks all triples |
+| `indep5.cpp` | Independent implementation of the same search (whole runs as segments, exact rational simplex + case split) | `g++ -O2 -static -o indep5 indep5.cpp && ./indep5` | `nodes=12668646 found=0 ... unknowns=0`; with `TGT=2` extremal sets are found |
+| `symk.cpp` | `sym5` for k = 3,4,5,6 rows (`K`, `NPAR` = parity of n, `TGT`, `NMIN`) | `K=3 NPAR=1 TGT=2 NMIN=21 ./symk`, `K=4 NPAR=1 TGT=2 NMIN=41 ./symk`, `K=5 TGT=3 NMIN=205 ./symk` | `found=0` (206, 59604, 9768364 nodes); with `NPAR=0 TGT=2` the extremal even sets for k=3,4 |
+| `indep4.cpp` | Independent re-implementation of the 4-row checks (ladder, odd ladder, two runs, attach, left ends, single-point words, exact values) | `g++ -O2 -static -o indep4 indep4.cpp && ./indep4 <mode>` with mode = ladder, odd, tworun, attach, leftend, singw, exact | same counts as the original programs |
+| `lean/` | Lean 4 + Mathlib formalization of the hand-proved lemmas (types, shadow, vertical pair, long triangles for k rows, cutting, full column) | `cd lean && lake exe cache get && lake build` | `Build completed successfully`, no `sorry` |
 | `check_six.py` | Counterexamples to Wu's Conjecture 1 for six rows: all triples of two explicit sets | `python check_six.py` | `6x12: 17 points, isosceles triangles: 0`; `6x17: 22 points, isosceles triangles: 0` |
 | `prefix_check.py` | Independent re-implementation of the prefix enumeration | `python prefix_check.py 26` | 8/7 prefixes per length, tails periodic |
 
