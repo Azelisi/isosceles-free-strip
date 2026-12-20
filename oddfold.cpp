@@ -52,7 +52,7 @@ K enc(const S& s) {
 bool stepSide(Side& s, int c, bool left, int& yu, int& yclosed, int g) {
     if (s.ph == 9) return c == 0 && g == 0;
     int k = __builtin_popcount(c), u = units(c);
-    if (k == 1) { int row = __builtin_ctz(c); if (row == s.rr) s.rl++; else { s.rr = row; s.rl = 1; } if (s.rl > (left ? CAPL : CAPR)) return false; if (s.ph == 0 && s.rl >= 3) s.lm |= 1 << row; }
+    if (k == 1) { int row = __builtin_ctz(c); if (row == s.rr) s.rl++; else { s.rr = row; s.rl = 1; } if (s.rl > (left ? CAPL : CAPR)) { if (SYM) s.rl = (left ? CAPL : CAPR); else return false; } if (s.ph == 0 && s.rl >= 3) s.lm |= 1 << row; }
     else { s.rr = 4; s.rl = 0; }
     if (s.ph == 0) { if (c) { if (u) s.hm |= c; yu = min(yu + u, 3); } else { s.ph = 1; yclosed++; } }
     int nv = left ? s.nu - (k - 1) : s.nu + (k - 1);
