@@ -1,6 +1,6 @@
-# Isosceles-free subsets of grids with three, four and five rows
+# Isosceles-free subsets of grids with few rows
 
-Code accompanying the note *Isosceles-free subsets of grids with three, four and five rows* by Egor Markin.
+Code accompanying the note *Isosceles-free subsets of grids with few rows* by Egor Markin.
 
 Let T(n,k) be the largest number of points of the n × k integer grid such that no three of them form an isosceles triangle of positive area ([OEIS A271914](https://oeis.org/A271914)). The note proves Wu's conjecture:
 
@@ -13,6 +13,8 @@ For even n ≥ 14 the note also lists all extremal 4-row sets: exactly 2n+16 of 
 Five rows: T(n,5) = n+2 for all n ≥ 22 (`stripev2 5 204` for n ≤ 204, about 3 min for the last value; then the symbolic search `sym5.cpp`, checked independently by `indep5.cpp`).
 
 Any number of rows: T(n,k) − n is bounded for every fixed k (Roth's theorem + Plünnecke–Ruzsa + Ruzsa's modelling argument); formally verified in Lean (lean/IsoStrip/AddComb.lean, lean/IsoStrip/Bounded.lean).
+
+Lean also verifies T(n,3) ≤ n+2 for all n and T(n,3) = n+2 for even n ≥ 6, the even case of Wu's conjecture (lean/IsoStrip/ThreeRows.lean, lean/IsoStrip/ThreeLower.lean; kernel-checked certificate, standard axioms only).
 
 Wu's Conjecture 1 (T(n,k) ≤ n+k−2 for even n and k ≥ 2n) is false for n = 6: T(6,12) = 17 and T(6,17) = 22 exceed k+4. These values are already in the b-file of A271914; `check_six.py` verifies the two witnesses. By `strip 6 75`, T(6,k) ≤ k+4 for 18 ≤ k ≤ 75 and T(6,k) = k+3 for 35 ≤ k ≤ 75.
 
@@ -48,7 +50,7 @@ The even case and the bound T(n,3) ≤ n + 2 have a short human proof. The odd c
 | `indep5.cpp` | Independent implementation of the same search (whole runs as segments, exact rational simplex + case split) | `g++ -O2 -static -o indep5 indep5.cpp && ./indep5` | `nodes=12668646 found=0 ... unknowns=0`; with `TGT=2` extremal sets are found |
 | `symk.cpp` | `sym5` for k = 3,4,5,6 rows (`K`, `NPAR` = parity of n, `TGT`, `NMIN`) | `K=3 NPAR=1 TGT=2 NMIN=21 ./symk`, `K=4 NPAR=1 TGT=2 NMIN=41 ./symk`, `K=5 TGT=3 NMIN=205 ./symk` | `found=0` (206, 59604, 9768364 nodes); with `NPAR=0 TGT=2` the extremal even sets for k=3,4 |
 | `indep4.cpp` | Independent re-implementation of the 4-row checks (ladder, odd ladder, two runs, attach, left ends, single-point words, exact values) | `g++ -O2 -static -o indep4 indep4.cpp && ./indep4 <mode>` with mode = ladder, odd, tworun, attach, leftend, singw, exact | same counts as the original programs |
-| `lean/` | Lean 4 + Mathlib formalization of the hand-proved lemmas (types, shadow, vertical pair, long triangles for k rows, cutting, full column) and of the bounded-excess theorem for every k | `cd lean && lake exe cache get && lake build` | `Build completed successfully`, no `sorry` |
+| `lean/` | Lean 4 + Mathlib formalization of the hand-proved lemmas (types, shadow, vertical pair, long triangles for k rows, cutting, full column) the bounded-excess theorem for every k, and T(n,3) ≤ n+2 with equality for even n ≥ 6 | `cd lean && lake exe cache get && lake build` | `Build completed successfully`, no `sorry` |
 | `check_six.py` | Counterexamples to Wu's Conjecture 1 for six rows: all triples of two explicit sets | `python check_six.py` | `6x12: 17 points, isosceles triangles: 0`; `6x17: 22 points, isosceles triangles: 0` |
 | `prefix_check.py` | Independent re-implementation of the prefix enumeration | `python prefix_check.py 26` | 8/7 prefixes per length, tails periodic |
 

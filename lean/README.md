@@ -1,4 +1,4 @@
-# IsoStrip: Lean 4 formalization of the hand-written lemmas of `strip3.tex`
+# IsoStrip: Lean 4 formalization of `strip3.tex`
 
 Lean 4.37.1, Mathlib `v4.37.1`. Build:
 
@@ -31,6 +31,8 @@ and `Quot.sound`.
 | `lem:roth` | `large_doubling` (core: `ruzsa_model`) | `AddComb.lean` | Roth (`roth_3ap_theorem`) and Plünnecke–Ruzsa from Mathlib; the modelling argument is proved here |
 | `thm:bounded` | `bounded_excess` (core: `core_bound`) | `Bounded.lean` | `T(n,k) ≤ n + C_k` for every `k`; uses only type α (`alpha_mid`) |
 | `cor:special` | `few_special_columns` | `Bounded.lean` | `|S| ≥ n` ⇒ boundedly many empty columns and columns with ≥ 2 points |
+| Wu's conjecture, 3 rows, upper bound | `card_le` | `ThreeRows.lean` | `T(n,3) ≤ n + 2` for every `n ≥ 0`; kernel-checked certificate |
+| Wu's conjecture, 3 rows, even `n` | `wu_even` | `ThreeLower.lean` | `T(n,3) = n + 2` for even `n ≥ 6` |
 
 ### `lem:long`
 
@@ -74,6 +76,24 @@ column `x` (`fc_side`).
 `bounded_excess k`: `∃ C, ∀ n S, S ⊆ [1,n] × [0,k) → IsoFree S → #S ≤ n + C`.`
 `few_special_columns k`: under `n ≤ #S` also `#(emptyCols n k S) ≤ C` and `#(multiCols n k S) ≤ C`.`
 The formal constant uses `k*k` pairs instead of `k(k-1)/2`.
+
+### Three rows (`ThreeRows.lean`, `ThreeLower.lean`)
+
+`card_le`: `0 ≤ n`, `S ⊆ [1,n] × [0,3)`, `IsoFree S` ⇒ `#S ≤ n + 2`. The proof does not follow the
+paper. A column is a 3-bit mask, a state is the last four columns (`state`, a number `< 4096`), and
+`φ` is a potential on states with `φ(0) = 2`. For every state `s` and column `c` either
+`|c| + φ(s') ≤ φ(s) + 1`, or the five columns `s, c` contain an isosceles triangle, whose three
+points are stored as a witness. `PHI` and `WIT` pack `φ` (2 bits per state) and the witnesses
+(12 bits per pair) into two natural numbers; `cert` checks all `4096 · 8` cases by
+`decide +kernel`, so the check is done by the kernel and no `native_decide` axiom is used.
+Summing `step` over the columns (`sum_le`) gives `#S - n ≤ φ(0) = 2`. The tables are produced by
+`gen_three.cpp` (`g++ -O2 -o gen_three gen_three.cpp && ./gen_three`, two numbers: `PHI`, `WIT`), but only
+the kernel check matters.
+
+`wu_even`: for even `n ≥ 6` the set `{(1,0),(1,1),(n,0),(n,1)} ∪ {(x,2) : 2 ≤ x ≤ n-1}`
+(`lowerSet`) is isosceles-free with `n + 2` points, so with `card_le` we get `T(n,3) = n + 2`.
+This is the even case of Wu's conjecture for three rows. The odd case (`T(n,3) = n + 1` for odd
+`n`) is not formalized: local windows of bounded width do not suffice for it.
 
 ## Differences from the paper
 
