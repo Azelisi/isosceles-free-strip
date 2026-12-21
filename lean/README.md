@@ -28,6 +28,9 @@ and `Quot.sound`.
 | `lem:long` | `long_triangle_gen`, `long_triangle_four`, `long_triangle_five`, `long_triangle_six` | `Long.lean` | general `k` rows, see below |
 | `lem:cut` | `cutting` (general), `cutting_four` (paper's case) | `Cut.lean` | stated over `Finset`, see below |
 | `lem:fullcol` | `fullcol` | `FullCol.lean` | holds for `n ≥ 2` |
+| `lem:roth` | `large_doubling` (core: `ruzsa_model`) | `AddComb.lean` | Roth (`roth_3ap_theorem`) and Plünnecke–Ruzsa from Mathlib; the modelling argument is proved here |
+| `thm:bounded` | `bounded_excess` (core: `core_bound`) | `Bounded.lean` | `T(n,k) ≤ n + C_k` for every `k`; uses only type α (`alpha_mid`) |
+| `cor:special` | `few_special_columns` | `Bounded.lean` | `|S| ≥ n` ⇒ boundedly many empty columns and columns with ≥ 2 points |
 
 ### `lem:long`
 
@@ -62,6 +65,15 @@ by `isIso_translate`.
 empties the columns at distance 3 (`fc_jump`), and no three consecutive double columns
 (`fc_mid`, via `shadow`). The charging argument is the abstract `one_side`, applied on each side of
 column `x` (`fc_side`).
+
+### `thm:bounded`, `lem:roth`, `cor:special`
+
+`large_doubling K`: there is `C` such that every 3AP-free `Z : Finset ℤ` with `C ≤ #Z` has`
+`K * #Z < #(Z + Z)`. `ruzsa_model`: if `D ⊇ (Z+Z)-(Z+Z)` and `2 #D ≤ N`, some `Z' ⊆ Z` with`
+`#Z ≤ 4 #Z'` has a map `f : ℤ → ZMod N` with `f a + f c = f b + f e → a + c = b + e` on `Z'`.`
+`bounded_excess k`: `∃ C, ∀ n S, S ⊆ [1,n] × [0,k) → IsoFree S → #S ≤ n + C`.`
+`few_special_columns k`: under `n ≤ #S` also `#(emptyCols n k S) ≤ C` and `#(multiCols n k S) ≤ C`.`
+The formal constant uses `k*k` pairs instead of `k(k-1)/2`.
 
 ## Differences from the paper
 
