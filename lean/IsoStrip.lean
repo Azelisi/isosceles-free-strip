@@ -9,3 +9,5 @@ import IsoStrip.Bounded
 import IsoStrip.ThreeRows
 import IsoStrip.ThreeLower
 import IsoStrip.ThreeOdd
+import IsoStrip.TwoRows
+import IsoStrip.ThreeExtremal

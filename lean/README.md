@@ -35,6 +35,8 @@ and `Quot.sound`.
 | lower bound, even `n` | `wu_even` (`lowerSet_isoFree`) | `ThreeLower.lean` | `T(n,3) = n + 2` for even `n ≥ 6` |
 | `thm:odd`, `lem:patterns` | `card_le_odd` (`Inv`, `inv_step`), `wu_odd` | `ThreeOdd.lean` | `T(n,3) ≤ n + 1` for odd `n ≥ 3`, `= n + 1` for odd `n ≥ 5` |
 | `thm:main` (Wu's conjecture) | `wu` | `ThreeOdd.lean` | for `n ≥ 5`: `T(n,3) = n + 2` (even `n`), `n + 1` (odd `n`) |
+| `cor:extremal3` | `extremal_even` | `ThreeExtremal.lean` | even `n ≥ 8`, `#S = n + 2` ⇒ `S` is `lowerSet n` or its reflection (`reflSet`) |
+| `thm:two` via `rem:two` | `two_rows` | `TwoRows.lean` | `T(n,2) = n` for `n ≥ 4` |
 
 ### `lem:long`
 
@@ -109,6 +111,14 @@ length `L ≥ 3` has potential `0` (`ccomplete`, `scomplete`). All four checks r
 (`decide +kernel`, a few seconds). The data are produced by `gen_odd.cpp` (it writes
 `odd_data.lean`). `wu_odd` adds the lower bound (`lowerSet (n-1)` for `n ≥ 7`, an explicit set for
 `n = 5`), and `wu` combines both parities.
+
+`extremal_even` (`ThreeExtremal.lean`): the same induction with `L = n` even leaves only the patterns with
+potential `0` at the end, the frame `(3, 4, [3])` and its reflection `(6, 1, [6])` (`extS`, and `ext8` for
+`n = 8`); `eq_of_colMask` turns equal column masks into equal sets.
+
+`two_rows` (`TwoRows.lean`): `PHI2`, `WIT2` (from `gen_two.cpp`) give a potential for columns in rows `0, 1`
+with `phi2 0 = 1` (`cert2`), so `#S ≤ n + 1`; if `#S = n + 1` all steps are tight, and `start2` checks all
+`4^4` choices of the first four columns. The lower bound is a full row (collinear).
 
 ## Differences from the paper
 
