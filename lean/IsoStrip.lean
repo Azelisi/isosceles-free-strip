@@ -8,3 +8,4 @@ import IsoStrip.AddComb
 import IsoStrip.Bounded
 import IsoStrip.ThreeRows
 import IsoStrip.ThreeLower
+import IsoStrip.ThreeOdd

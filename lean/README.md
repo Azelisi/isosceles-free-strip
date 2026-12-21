@@ -31,8 +31,10 @@ and `Quot.sound`.
 | `lem:roth` | `large_doubling` (core: `ruzsa_model`) | `AddComb.lean` | Roth (`roth_3ap_theorem`) and Plünnecke–Ruzsa from Mathlib; the modelling argument is proved here |
 | `thm:bounded` | `bounded_excess` (core: `core_bound`) | `Bounded.lean` | `T(n,k) ≤ n + C_k` for every `k`; uses only type α (`alpha_mid`) |
 | `cor:special` | `few_special_columns` | `Bounded.lean` | `|S| ≥ n` ⇒ boundedly many empty columns and columns with ≥ 2 points |
-| Wu's conjecture, 3 rows, upper bound | `card_le` | `ThreeRows.lean` | `T(n,3) ≤ n + 2` for every `n ≥ 0`; kernel-checked certificate |
-| Wu's conjecture, 3 rows, even `n` | `wu_even` | `ThreeLower.lean` | `T(n,3) = n + 2` for even `n ≥ 6` |
+| `thm:n+2` via `rem:potential` | `card_le` | `ThreeRows.lean` | `T(n,3) ≤ n + 2` for every `n ≥ 0`; kernel-checked certificate |
+| lower bound, even `n` | `wu_even` (`lowerSet_isoFree`) | `ThreeLower.lean` | `T(n,3) = n + 2` for even `n ≥ 6` |
+| `thm:odd`, `lem:patterns` | `card_le_odd` (`Inv`, `inv_step`), `wu_odd` | `ThreeOdd.lean` | `T(n,3) ≤ n + 1` for odd `n ≥ 3`, `= n + 1` for odd `n ≥ 5` |
+| `thm:main` (Wu's conjecture) | `wu` | `ThreeOdd.lean` | for `n ≥ 5`: `T(n,3) = n + 2` (even `n`), `n + 1` (odd `n`) |
 
 ### `lem:long`
 
@@ -77,10 +79,10 @@ column `x` (`fc_side`).
 `few_special_columns k`: under `n ≤ #S` also `#(emptyCols n k S) ≤ C` and `#(multiCols n k S) ≤ C`.`
 The formal constant uses `k*k` pairs instead of `k(k-1)/2`.
 
-### Three rows (`ThreeRows.lean`, `ThreeLower.lean`)
+### Three rows (`ThreeRows.lean`, `ThreeLower.lean`, `ThreeOdd.lean`)
 
-`card_le`: `0 ≤ n`, `S ⊆ [1,n] × [0,3)`, `IsoFree S` ⇒ `#S ≤ n + 2`. The proof does not follow the
-paper. A column is a 3-bit mask, a state is the last four columns (`state`, a number `< 4096`), and
+`card_le`: `0 ≤ n`, `S ⊆ [1,n] × [0,3)`, `IsoFree S` ⇒ `#S ≤ n + 2`. The proof is the second proof of
+`thm:n+2` (`rem:potential`), not the counting argument of Cases A–C. A column is a 3-bit mask, a state is the last four columns (`state`, a number `< 4096`), and
 `φ` is a potential on states with `φ(0) = 2`. For every state `s` and column `c` either
 `|c| + φ(s') ≤ φ(s) + 1`, or the five columns `s, c` contain an isosceles triangle, whose three
 points are stored as a witness. `PHI` and `WIT` pack `φ` (2 bits per state) and the witnesses
@@ -92,8 +94,21 @@ the kernel check matters.
 
 `wu_even`: for even `n ≥ 6` the set `{(1,0),(1,1),(n,0),(n,1)} ∪ {(x,2) : 2 ≤ x ≤ n-1}`
 (`lowerSet`) is isosceles-free with `n + 2` points, so with `card_le` we get `T(n,3) = n + 2`.
-This is the even case of Wu's conjecture for three rows. The odd case (`T(n,3) = n + 1` for odd
-`n`) is not formalized: local windows of bounded width do not suffice for it.
+This is the even case of Wu's conjecture for three rows.
+
+`card_le_odd` (`ThreeOdd.lean`) is the proof of `thm:odd` in Section `sec:odd` (`lem:patterns`); it needs
+no base cases and no induction on `n`. If `#S = n + 2`, the inequalities of `step` sum to an equality, so every step is
+tight and the last state has potential `0` (`tight_all`). By induction on `L`, the first `L` columns
+of `S` follow a pattern (`Inv`): one of 56 explicit words for `L ≤ 8` (`cdata`), and for `L ≥ 9` a
+head column, a run of a single column type and a tail of at most three columns (`sdata`: 16
+patterns for even `L`, 6 for odd `L`). For every pattern and every next column, `ccert`/`scert`
+check that the extension is again a pattern, or that the step is not tight, or give an isosceles
+triangle: an explicit one for `L ≤ 8`; for `L ≥ 9` one inside the last five columns, or, for even
+`L`, the triangle `(1,y), (L+1,y), (L/2+1,y')` with apex in the run (`types_I`). No pattern of odd
+length `L ≥ 3` has potential `0` (`ccomplete`, `scomplete`). All four checks run in the kernel
+(`decide +kernel`, a few seconds). The data are produced by `gen_odd.cpp` (it writes
+`odd_data.lean`). `wu_odd` adds the lower bound (`lowerSet (n-1)` for `n ≥ 7`, an explicit set for
+`n = 5`), and `wu` combines both parities.
 
 ## Differences from the paper
 

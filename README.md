@@ -14,11 +14,11 @@ Five rows: T(n,5) = n+2 for all n ≥ 22 (`stripev2 5 204` for n ≤ 204, about 
 
 Any number of rows: T(n,k) − n is bounded for every fixed k (Roth's theorem + Plünnecke–Ruzsa + Ruzsa's modelling argument); formally verified in Lean (lean/IsoStrip/AddComb.lean, lean/IsoStrip/Bounded.lean).
 
-Lean also verifies T(n,3) ≤ n+2 for all n and T(n,3) = n+2 for even n ≥ 6, the even case of Wu's conjecture (lean/IsoStrip/ThreeRows.lean, lean/IsoStrip/ThreeLower.lean; kernel-checked certificate, standard axioms only).
+Lean also verifies Wu's conjecture for three rows completely: T(n,3) ≤ n+2 for all n, T(n,3) = n+2 for even n ≥ 6 and T(n,3) = n+1 for odd n ≥ 5 (lean/IsoStrip/ThreeRows.lean, ThreeLower.lean, ThreeOdd.lean; kernel-checked certificates, standard axioms only).
 
 Wu's Conjecture 1 (T(n,k) ≤ n+k−2 for even n and k ≥ 2n) is false for n = 6: T(6,12) = 17 and T(6,17) = 22 exceed k+4. These values are already in the b-file of A271914; `check_six.py` verifies the two witnesses. By `strip 6 75`, T(6,k) ≤ k+4 for 18 ≤ k ≤ 75 and T(6,k) = k+3 for 35 ≤ k ≤ 75.
 
-The even case and the bound T(n,3) ≤ n + 2 have a short human proof. The odd case is an induction. One step of it (the prefix lemma) and the base cases n ≤ 25 rely on the computations below.
+The even case and the bound T(n,3) ≤ n + 2 have a short human proof. The odd case shows that the first L columns of a set with n + 2 points follow one of finitely many patterns (a double column, a run in one row and a tail of at most three columns) and that no pattern of odd length can be completed; these finite checks are run by the Lean kernel (`lean/IsoStrip/ThreeOdd.lean`, data from `lean/gen_odd.cpp`). The whole theorem is formally verified (`IsoStrip.Three.wu`). An earlier proof of the odd case (an induction on n with an equality lemma, a prefix lemma and base cases n ≤ 25) is kept as an independent check: `equality.cpp`, `prefix.cpp`, `strip.cpp`.
 
 ## Files
 
@@ -27,8 +27,8 @@ The even case and the bound T(n,3) ≤ n + 2 have a short human proof. The odd c
 | `strip.cpp` | Exact values T(n,k) by branch and bound with a "Russian doll" bound | `g++ -O2 -o strip strip.cpp && ./strip 3 61` | `T = n+2` (even n), `n+1` (odd n) for 5 ≤ n ≤ 61 |
 | `small_values.py` | T(k,3) for k ≤ 6 by brute force over all subsets | `python small_values.py` | 3, 4, 4, 5, 6, 8 |
 | `automaton.py` | Independent check of T(n,3) ≤ n + 2: a transfer matrix that forbids only triangles spanning at most 3 columns | `python automaton.py 3` | `sup excess = 2` |
-| `equality.cpp` | Equality lemma: with no outer pair, d − e = 2 forces conditions (1)–(4) | `g++ -O2 -o equality equality.cpp && ./equality` | overall max 2, max with a violated condition 1 |
-| `prefix.cpp` | Prefix lemma: admissible prefixes, tail periodicity, and the "local window + two far rules" test against the full test | `g++ -O2 -o prefix prefix.cpp && ./prefix 150` | `mismatches=0 tail-period-violations=0 impure-prefixes=0` |
+| `equality.cpp` | (earlier proof) Equality lemma: with no outer pair, d − e = 2 forces conditions (1)–(4) | `g++ -O2 -o equality equality.cpp && ./equality` | overall max 2, max with a violated condition 1 |
+| `prefix.cpp` | (earlier proof) Prefix lemma: admissible prefixes, tail periodicity, and the "local window + two far rules" test against the full test | `g++ -O2 -o prefix prefix.cpp && ./prefix 150` | `mismatches=0 tail-period-violations=0 impure-prefixes=0` |
 | `auto4.cpp` | T(n,4) ≤ n+2 for all n ≥ 2: automaton forbidding triangles of extent ≤ 10 plus all split-pair triangles (x,y),(x,y+2),(z,y+1) | `g++ -O2 -std=c++17 -o auto4 auto4.cpp && ./auto4 4 10 3` | `sup excess = 3, for n>=2: 2` (about 4.4M states, ~1–2 min) |
 | `check_cert4.cpp` | Independent certificate checker for T(n,4) ≤ n+2: re-derives every transition from the rules and checks a potential F (start 0, monotone along edges, ≤ 2 after two columns) | `CERT=cert4.bin ./auto4 4 10 3`, then `g++ -O2 -std=c++17 -o check_cert4 check_cert4.cpp && ./check_cert4 cert4.bin` | `CERTIFICATE ACCEPTED` (4,434,507 states, 14,279,146 transitions); a tampered certificate is rejected |
 | `prefix4.cpp` | Exhaustive list of admissible 4-row prefixes (profile bounds for odd n) | `g++ -O2 -std=c++17 -o prefix4 prefix4.cpp && ./prefix4 41` | 1162 prefixes of length 41 |
@@ -50,7 +50,7 @@ The even case and the bound T(n,3) ≤ n + 2 have a short human proof. The odd c
 | `indep5.cpp` | Independent implementation of the same search (whole runs as segments, exact rational simplex + case split) | `g++ -O2 -static -o indep5 indep5.cpp && ./indep5` | `nodes=12668646 found=0 ... unknowns=0`; with `TGT=2` extremal sets are found |
 | `symk.cpp` | `sym5` for k = 3,4,5,6 rows (`K`, `NPAR` = parity of n, `TGT`, `NMIN`) | `K=3 NPAR=1 TGT=2 NMIN=21 ./symk`, `K=4 NPAR=1 TGT=2 NMIN=41 ./symk`, `K=5 TGT=3 NMIN=205 ./symk` | `found=0` (206, 59604, 9768364 nodes); with `NPAR=0 TGT=2` the extremal even sets for k=3,4 |
 | `indep4.cpp` | Independent re-implementation of the 4-row checks (ladder, odd ladder, two runs, attach, left ends, single-point words, exact values) | `g++ -O2 -static -o indep4 indep4.cpp && ./indep4 <mode>` with mode = ladder, odd, tworun, attach, leftend, singw, exact | same counts as the original programs |
-| `lean/` | Lean 4 + Mathlib formalization of the hand-proved lemmas (types, shadow, vertical pair, long triangles for k rows, cutting, full column) the bounded-excess theorem for every k, and T(n,3) ≤ n+2 with equality for even n ≥ 6 | `cd lean && lake exe cache get && lake build` | `Build completed successfully`, no `sorry` |
+| `lean/` | Lean 4 + Mathlib formalization of the hand-proved lemmas (types, shadow, vertical pair, long triangles for k rows, cutting, full column) the bounded-excess theorem for every k, and Wu's conjecture for three rows (`IsoStrip.Three.wu`) | `cd lean && lake exe cache get && lake build` | `Build completed successfully`, no `sorry` |
 | `check_six.py` | Counterexamples to Wu's Conjecture 1 for six rows: all triples of two explicit sets | `python check_six.py` | `6x12: 17 points, isosceles triangles: 0`; `6x17: 22 points, isosceles triangles: 0` |
 | `prefix_check.py` | Independent re-implementation of the prefix enumeration | `python prefix_check.py 26` | 8/7 prefixes per length, tails periodic |
 
