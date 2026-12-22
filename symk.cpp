@@ -198,9 +198,47 @@ void report(int P) {
     if (found <= 20 || getenv("PRINTALL")) { printf("FOUND P=%d w=", P); for (int i = 0; i < st.nv; i++) printf("%lld ", st.w[i]); printf(" : "); for (auto& s : st.word) printf("%s ", s.c_str()); puts(""); }
 }
 vector<string> guide; bool guided = false;
+// Splitting: a job "p1 ... pm | s" is the node reached by child indices p1..pm with its children >= s.
+// When BUDGET nodes are spent, the unexplored rest is written out as new jobs.
+vector<int> path, jobPath; int jobStart = 0; ll budget = -1; bool aborted = false; FILE* restF = nullptr;
+int curChild = 0; bool estMode = false, estCount = false; int estPick = 0; double estW = 1, estSum = 0; int estDepth = 0; mt19937_64 rng(1);
+void emitJob(int start) { for (int x : path) fprintf(restF, "%d ", x); fprintf(restF, "| %d\n", start); }
+void body(Aff pos, int P, int d, int runRow, int runLen, int symRow, bool exactPos, int depth);
 void dfs(Aff pos, int P, int d, int runRow, int runLen, int symRow, bool exactPos, int depth) {
+    int me = curChild++;
+    if (estMode) {
+        if (depth > 0 && (estCount || me != estPick)) return;
+        int sv = curChild; estSum += estW; estDepth = max(estDepth, depth);
+        if (d == 0) { if (P >= TGT) report(P); curChild = sv; return; }
+        estCount = true; curChild = 0; body(pos, P, d, runRow, runLen, symRow, exactPos, depth);
+        int c = curChild; estCount = false;
+        if (c) { estPick = rng() % c; double w = estW; estW *= c; curChild = 0; body(pos, P, d, runRow, runLen, symRow, exactPos, depth); estW = w; }
+        estPick = -1; curChild = sv; return;
+    }
+    if (depth > 0) {
+        if (aborted) return;
+        size_t lev = depth - 1;
+        if (lev < jobPath.size()) { if (me != jobPath[lev]) return; }
+        else if (lev == jobPath.size() && me < jobStart) return;
+        path.push_back(me);
+    }
+    int sv = curChild;
+    bool inside = (size_t)depth > jobPath.size() || ((size_t)depth == jobPath.size() && jobStart == 0);
+    if (inside && budget == 0) { emitJob(0); aborted = true; }
+    else {
+        if (inside && budget > 0) budget--;
+        if (inside) { nodes++; maxDepth = max(maxDepth, depth); }
+        curChild = 0; body(pos, P, d, runRow, runLen, symRow, exactPos, depth);
+    }
+    curChild = sv;
+    if (depth > 0) {
+        path.pop_back();
+        if (aborted && (size_t)(depth - 1) >= jobPath.size()) emitJob(me + 1);
+    }
+}
+void body(Aff pos, int P, int d, int runRow, int runLen, int symRow, bool exactPos, int depth) {
     if (guided) { size_t L = st.word.size(); if (L > guide.size() || (L > 0 && st.word[L - 1] != guide[L - 1])) return; if (d == 0 && L != guide.size()) return; }
-    nodes++; maxDepth = max(maxDepth, depth); if (nodes % 200000 == 0) fprintf(stderr, "nodes=%lld depth=%d maxDepth=%d nv=%d clauses=%zu found=%lld fm=%lld unk=%lld\n", nodes, depth, maxDepth, st.nv, st.clauses.size(), found, fmCalls, unknownFM);
+    if (restF == nullptr && !estMode && nodes % 200000 == 0) fprintf(stderr, "nodes=%lld depth=%d maxDepth=%d nv=%d clauses=%zu found=%lld fm=%lld unk=%lld\n", nodes, depth, maxDepth, st.nv, st.clauses.size(), found, fmCalls, unknownFM);
     if (depth > 400) { puts("depth limit"); return; }
     if (d == 0) { if (P >= TGT) report(P); return; }
     auto symB = [&]() {
@@ -297,6 +335,18 @@ int main(int argc, char** argv) {
     if (getenv("NMIN")) NMIN = atoi(getenv("NMIN"));
     if (getenv("WORDS")) { ifstream in(getenv("WORDS")); string line; while (getline(in, line)) if (!line.empty()) runTest(line); return 0; }
     st.w.assign(VM, 0); st.rowCols.assign(K, {}); st.centers.assign(K, {});
-    dfs(cst(0), 0, -1, -1, 0, -1, true, 0);
+    if (getenv("EST")) {
+        estMode = true; int N = atoi(getenv("EST")); rng.seed(getenv("SEED") ? atoi(getenv("SEED")) : 1); double tot = 0, sq = 0, mx = 0; int md = 0;
+        for (int i = 0; i < N; i++) { estSum = 0; estW = 1; estPick = 0; curChild = 0; estDepth = 0; dfs(cst(0), 0, -1, -1, 0, -1, true, 0); tot += estSum; sq += estSum * estSum; mx = max(mx, estSum); md = max(md, estDepth); }
+        double m = tot / N; printf("EST probes=%d mean=%.4g stderr=%.3g max=%.4g maxDepth=%d found=%lld\n", N, m, sqrt((sq / N - m * m) / N), mx, md, found); return 0; }
+    if (getenv("JOBS")) {
+        ifstream in(getenv("JOBS")); restF = fopen(getenv("REST"), "wb"); budget = getenv("BUDGET") ? atoll(getenv("BUDGET")) : -1; string line;
+        while (getline(in, line)) {
+            if (budget == 0) { fprintf(restF, "%s\n", line.c_str()); continue; }
+            jobPath.clear(); path.clear(); aborted = false; stringstream ss(line); string t; while (ss >> t && t != "|") jobPath.push_back(stoi(t)); ss >> jobStart;
+            curChild = 0; dfs(cst(0), 0, -1, -1, 0, -1, true, 0);
+        }
+        fclose(restF);
+    } else dfs(cst(0), 0, -1, -1, 0, -1, true, 0);
     printf("TGT=%d NMIN=%d: nodes=%lld found=%lld maxDepth=%d maxVars=%d fmCalls=%lld unknownFM=%lld\n", TGT, NMIN, nodes, found, maxDepth, MAXV, fmCalls, unknownFM);
 }
