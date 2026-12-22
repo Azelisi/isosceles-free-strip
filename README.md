@@ -61,6 +61,7 @@ Two proofs of Wu's three-row conjecture were public before this repository: http
 | `prefix_check.py` | Independent re-implementation of the prefix enumeration | `python prefix_check.py 26` | 8/7 prefixes per length, tails periodic |
 | `runlen.cpp` | Longest isosceles-free word with one point per column and neighbouring columns in different rows (prop:runs) | `g++ -O2 -static -o runlen runlen.cpp && ./runlen 11 600` | k = 2..11: L = 2, 3, 6, 10, 11, 23, 40, 57, 70, 70 |
 | `runlen_check.py` | Independent breadth-first version of `runlen` | `python runlen_check.py 8` | the same values for k = 2..8 |
+| `runlen2.cpp` | Second independent program for `runlen` (every pair of points closes the later cells that complete an isosceles triangle) | `g++ -O2 -static -o runlen2 runlen2.cpp && ./runlen2 11` | the same values for k = 2..11 |
 
 ## Notes
 

@@ -1,9 +1,9 @@
-import IsoStrip.Bounded
+import IsoStrip.Families
 import Mathlib.Combinatorics.Additive.AP.Three.Behrend
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Two rows (lem:tworows) and the limit of the constraints of type (α) (prop:behrend)
+# Two rows (lem:tworows), the limit of the constraints of type (α) (prop:behrend), appending a run (prop:append)
 -/
 
 open Finset
@@ -164,6 +164,117 @@ theorem alpha_excess {k : ℕ} (hk : 27 ≤ k) : ∃ (n : ℕ) (S : Finset Pt), 
   have e5 := mul_le_mul_of_nonneg_left e2 (show (0 : ℝ) ≤ k by linarith)
   rw [e3] at e5
   nlinarith
+
+/-- Appending a run in a new row, in the columns `n + g + 1, …, N`. -/
+def app (S : Finset Pt) (k n g N : ℕ) : Finset Pt := S ∪ (Icc ((n : ℤ) + g + 1) N).image fun x => (x, (k : ℤ))
+
+lemma mem_app {S : Finset Pt} {k n g N : ℕ} {P : Pt} : P ∈ app S k n g N ↔ P ∈ S ∨ ((n : ℤ) + g + 1 ≤ P.1 ∧ P.1 ≤ N ∧ P.2 = k) := by
+  rw [app, mem_union, mem_image]
+  refine or_congr_right ⟨?_, fun h => ⟨P.1, mem_Icc.2 ⟨h.1, h.2.1⟩, Prod.ext rfl h.2.2.symm⟩⟩
+  rintro ⟨x, hx, rfl⟩
+  exact ⟨(mem_Icc.1 hx).1, (mem_Icc.1 hx).2, rfl⟩
+
+lemma app_strip {S : Finset Pt} {k n g N : ℕ} (hS : ∀ P ∈ S, InStrip n k P) (hN : n + g ≤ N) : ∀ P ∈ app S k n g N, InStrip N (k + 1 : ℕ) P := by
+  intro P hP
+  rcases mem_app.1 hP with h | h
+  · have := hS P h
+    simp only [InStrip] at this ⊢; push_cast; omega
+  · simp only [InStrip]; push_cast; omega
+
+lemma app_card {S : Finset Pt} {k n g N : ℕ} (hS : ∀ P ∈ S, InStrip n k P) (hN : n + g ≤ N) : #(app S k n g N) + n + g = #S + N := by
+  have d : Disjoint S ((Icc ((n : ℤ) + g + 1) N).image fun x => (x, (k : ℤ))) := disjoint_left.2 fun P h h' => by
+    obtain ⟨x, _, rfl⟩ := mem_image.1 h'
+    have := hS _ h
+    simp only [InStrip] at this; omega
+  rw [app, card_union_of_disjoint d, card_image_of_injective _ fun a b h => (Prod.mk.inj h).1, Int.card_Icc]
+  omega
+
+/-- **The constraints of type (α) alone, all large `n`** (prop:behrend). -/
+theorem alpha_excess_eventually {k : ℕ} (hk : 27 ≤ k) : ∃ n0 : ℕ, ∀ n : ℕ, n0 ≤ n →
+    ∃ S : Finset Pt, (∀ P ∈ S, InStrip n (k + 1 : ℕ) P) ∧ AlphaFree (S : Set Pt) ∧ (n : ℝ) + Real.exp (Real.log k ^ 2 / 64) ≤ #S := by
+  obtain ⟨m, S, h1, h2, h3⟩ := alpha_excess hk
+  refine ⟨m, fun n hn => ⟨app S k m 0 n, app_strip h1 (by omega), fun a b c y y' hab hc hy ha hb hc' => ?_, ?_⟩⟩
+  · rw [mem_coe, mem_app] at ha hb hc'
+    dsimp only at ha hb hc'
+    have str : ∀ x z : ℤ, (x, z) ∈ S → x ≤ m ∧ z < k := fun x z h => by
+      have := h1 _ h; simp only [InStrip] at this; omega
+    rcases ha with ha | ha <;> rcases hb with hb | hb
+    · have a1 := str _ _ ha
+      have b1 := str _ _ hb
+      rcases hc' with hc' | hc'
+      · exact h2 a b c y y' hab hc hy (mem_coe.2 ha) (mem_coe.2 hb) (mem_coe.2 hc')
+      · push_cast at hc'; omega
+    · have := str _ _ ha; omega
+    · have := str _ _ hb; omega
+    · rcases hc' with hc' | hc'
+      · have := str _ _ hc'; push_cast at ha hb; omega
+      · omega
+  · have := app_card h1 (show m + 0 ≤ n by omega)
+    have : (#(app S k m 0 n) : ℝ) + m = #S + n := by exact_mod_cast (by omega : #(app S k m 0 n) + m = #S + n)
+    linarith
+
+lemma far_eq {u w a b K : ℤ} (h : u ^ 2 + a ^ 2 = w ^ 2 + b ^ 2) (ha : |a| ≤ K) (hb : |b| ≤ K) (hf : K * K < |u| ∨ K * K < |w|) :
+    u ^ 2 = w ^ 2 := by
+  have a2 : a ^ 2 ≤ K * K := by rw [← sq_abs]; nlinarith [abs_nonneg a]
+  have b2 : b ^ 2 ≤ K * K := by rw [← sq_abs]; nlinarith [abs_nonneg b]
+  have u0 := abs_nonneg u
+  have w0 := abs_nonneg w
+  rw [← sq_abs u, ← sq_abs w] at h ⊢
+  rcases lt_trichotomy |u| |w| with hl | hl | hl
+  · have : |u| + |w| ≤ |w| ^ 2 - |u| ^ 2 := by nlinarith
+    rcases hf with hf | hf <;> linarith [sq_nonneg a, sq_nonneg b]
+  · rw [hl]
+  · have : |u| + |w| ≤ |u| ^ 2 - |w| ^ 2 := by nlinarith
+    rcases hf with hf | hf <;> linarith [sq_nonneg a, sq_nonneg b]
+
+lemma app_free {S : Finset Pt} {k n N : ℕ} (hS : ∀ P ∈ S, InStrip n k P) (hf : IsoFree (S : Set Pt)) : IsoFree (app S k n (k * k) N : Set Pt) := by
+  have key : ∀ A ∈ app S k n (k * k) N, ∀ B ∈ app S k n (k * k) N, ∀ C ∈ app S k n (k * k) N, cross A B C ≠ 0 → d2 A B ≠ d2 A C := by
+    intro A hA B hB C hC hc hd
+    have cls : ∀ P ∈ app S k n (k * k) N, (P ∈ S ∧ 1 ≤ P.1 ∧ P.1 ≤ n ∧ 0 ≤ P.2 ∧ P.2 < k) ∨ (P ∉ S ∧ (n : ℤ) + k * k + 1 ≤ P.1 ∧ P.2 = k) := by
+      intro P hP
+      by_cases h : P ∈ S
+      · exact Or.inl ⟨h, hS P h⟩
+      · rcases mem_app.1 hP with h' | h'
+        · exact absurd h' h
+        · push_cast at h'; exact Or.inr ⟨h, by omega, h'.2.2⟩
+    have hA := cls A hA
+    have hB := cls B hB
+    have hC := cls C hC
+    by_cases all : A ∈ S ∧ B ∈ S ∧ C ∈ S
+    · exact hf A (mem_coe.2 all.1) B (mem_coe.2 all.2.1) C (mem_coe.2 all.2.2) (isIso_of_apex hc hd)
+    by_cases run : A.2 = k ∧ B.2 = k ∧ C.2 = k
+    · exact hc (by simp only [cross, run.1, run.2.1, run.2.2]; ring)
+    have kk : (0 : ℤ) ≤ (k : ℤ) * k := by positivity
+    have rows : (0 ≤ A.2 ∧ A.2 ≤ k) ∧ (0 ≤ B.2 ∧ B.2 ≤ k) ∧ (0 ≤ C.2 ∧ C.2 ≤ k) := by omega
+    have far : (k : ℤ) * k < |A.1 - B.1| ∨ (k : ℤ) * k < |A.1 - C.1| := by
+      simp only [lt_abs]
+      rcases hA with hA | hA <;> rcases hB with hB | hB <;> rcases hC with hC | hC <;>
+        first | exact (all ⟨hA.1, hB.1, hC.1⟩).elim | exact (run ⟨hA.2.2, hB.2.2, hC.2.2⟩).elim | omega
+    simp only [d2] at hd
+    have e1 := far_eq hd (abs_le.2 ⟨by omega, by omega⟩) (abs_le.2 ⟨by omega, by omega⟩) far
+    have e2 : (A.2 - B.2) ^ 2 = (A.2 - C.2) ^ 2 := by linarith
+    simp only [cross] at hc
+    rcases sq_eq_sq_iff_eq_or_eq_neg.1 e1 with h1 | h1 <;> rcases sq_eq_sq_iff_eq_or_eq_neg.1 e2 with h2 | h2
+    · exact hc (by rw [show B.1 = C.1 by omega, show B.2 = C.2 by omega]; ring)
+    · rcases hA with hA | hA <;> rcases hB with hB | hB <;> rcases hC with hC | hC <;>
+        first | exact all ⟨hA.1, hB.1, hC.1⟩ | exact run ⟨hA.2.2, hB.2.2, hC.2.2⟩ | omega
+    · rcases hA with hA | hA <;> rcases hB with hB | hB <;> rcases hC with hC | hC <;>
+        first | exact all ⟨hA.1, hB.1, hC.1⟩ | exact run ⟨hA.2.2, hB.2.2, hC.2.2⟩ | omega
+    · exact hc (by rw [show B.1 = 2 * A.1 - C.1 by omega, show B.2 = 2 * A.2 - C.2 by omega]; ring)
+  intro A hA B hB C hC h
+  rw [mem_coe] at hA hB hC
+  rcases h.2 with e | e | e
+  · exact key A hA B hB C hC h.1 e
+  · exact key B hB C hC A hA h.rotate.1 e.symm
+  · exact key C hC A hA B hB h.rotate.rotate.1 e
+
+open Periodic in
+/-- **The excess for one `n` survives for all large `N`** (prop:append). -/
+theorem append_run {k n N : ℕ} (hk : 1 ≤ k) (hN : n + k * k ≤ N) : T Iso n k + N ≤ T Iso N (k + 1) + n + k * k := by
+  obtain ⟨S, h1, h2, h3⟩ := exists_T (iso_row hk) n
+  have := le_T (F := Iso) (app_strip h1 hN) (free_iso.2 (app_free h1 (free_iso.1 h2)))
+  have := app_card h1 hN
+  omega
 
 end Remarks
 end IsoStrip

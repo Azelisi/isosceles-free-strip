@@ -34,7 +34,8 @@ and `Quot.sound`.
 | `thm:growth` | `Growth.growth`, `Growth.growth_rate`, `Growth.excess_unbounded` | `Growth.lean`, `GrowthRate.lean` | `T(n, p_f + 1) ≥ n + f - 1` for the prime construction; `T(n,k) ≥ n + c k / log k`; Chebyshev's bounds from Mathlib |
 | `lem:stretch`, `lem:cover`, `thm:structure` | `Blocks.ap_of_run`, `Blocks.cover`, `Blocks.structure_thm` | `Blocks.lean` | for sets without triangles of type α and with `|S| ≥ n` |
 | `lem:tworows` | `Remarks.two_rows` | `Remarks.lean` | two rows contain together at most `n + 3` points |
-| `prop:behrend` | `Remarks.alpha_excess` | `Remarks.lean` | triangles of type α alone allow an excess of `exp((log k)^2/64)`; Behrend's bound from Mathlib |
+| `prop:append` | `Remarks.append_run` | `Remarks.lean` | `T(n,k) + N ≤ T(N,k+1) + n + k^2` for `N ≥ n + k^2`: the excess for one `n` survives for all large `N` |
+| `prop:behrend` | `Remarks.alpha_excess`, `Remarks.alpha_excess_eventually` | `Remarks.lean` | triangles of type α alone allow an excess of `exp((log k)^2/64)` in `k` rows for some `n`, and in `k + 1` rows for all large `n`; Behrend's bound from Mathlib |
 | `lem:back` | `Back.back_bdd`, `Back.back_iter` | `Back.lean` | explicit parameters and an explicit bound for the partner |
 | `prop:transfer`, second part of `thm:general` | `Periodic.transfer`, `Periodic.periodic` | `Periodic.lean` | explicit threshold and period |
 | `lem:stable`, `thm:periodic` | `Periodic.rect_stable`, `Periodic.eventually_periodic` | `Families.lean` | `T(n+p,k) = T(n,k) + p` for `n ≥ n0` |
