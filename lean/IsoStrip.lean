@@ -20,3 +20,12 @@ import IsoStrip.Four.EvenSets
 import IsoStrip.Five.Main
 import IsoStrip.Growth
 import IsoStrip.GrowthRate
+import IsoStrip.Back
+import IsoStrip.Blocks
+import IsoStrip.Periodic
+import IsoStrip.Families
+import IsoStrip.Presburger
+import IsoStrip.Effective
+import IsoStrip.Shapes
+import IsoStrip.Examples
+import IsoStrip.Upper

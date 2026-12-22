@@ -166,14 +166,11 @@ theorem ruzsa_model (Z D : Finset ℤ)
     simp only
     rw [hsq, mul_assoc, mul_inv_cancel₀ htq, mul_one]
 
-theorem large_doubling (K : ℕ) :
-    ∃ C : ℕ, ∀ Z : Finset ℤ, ThreeAPFree (Z : Set ℤ) → C ≤ #Z → K * #Z < #(Z + Z) := by
+/-- A set without progressions and with doubling at most `K` gives a dense set without progressions in some `ZMod N`. -/
+theorem dense_model {K : ℕ} {Z : Finset ℤ} (hZ : ThreeAPFree (Z : Set ℤ)) (hZpos : 0 < #Z) (hcon : #(Z + Z) ≤ K * #Z) :
+    1 ≤ K ∧ ∃ N : ℕ, #Z ≤ N ∧ ∃ B : Finset (ZMod N), ThreeAPFree (B : Set (ZMod N)) ∧ N ≤ 8 * K ^ 4 * #B := by
   classical
-  refine ⟨max 1 (cornersTheoremBound ((1 : ℝ) / (8 * K ^ 4))), fun Z hZ hC => ?_⟩
-  have hZpos : 0 < #Z := lt_of_lt_of_le (by norm_num) ((le_max_left _ _).trans hC)
   have hZne : Z.Nonempty := card_pos.mp hZpos
-  by_contra hcon
-  push Not at hcon
   have hZZ : #Z ≤ #(Z + Z) := card_le_card_add_left hZne
   have hK : 1 ≤ K := by
     rcases Nat.eq_zero_or_pos K with h | h
@@ -211,22 +208,34 @@ theorem large_doubling (K : ℕ) :
     have h1 := hf a ha b hb c hc b hb hxyz
     have h2 := hZ (mem_coe.mpr (hZ'sub ha)) (mem_coe.mpr (hZ'sub hb)) (mem_coe.mpr (hZ'sub hc)) h1
     rw [h2]
+  refine ⟨hK, N, by omega, B, hB3, ?_⟩
+  rw [hBcard]
+  calc N = 2 * #D := rfl
+    _ ≤ 2 * (K ^ 4 * #Z) := by omega
+    _ ≤ 2 * (K ^ 4 * (4 * #Z')) := by
+        have := Nat.mul_le_mul_left (K ^ 4) hZ'card; omega
+    _ = 8 * K ^ 4 * #Z' := by ring
+
+/-- Explicit form, with the bound from the corners theorem. -/
+theorem large_doubling_corners (K : ℕ) (Z : Finset ℤ) (hZ : ThreeAPFree (Z : Set ℤ))
+    (hC : max 1 (cornersTheoremBound ((1 : ℝ) / (8 * K ^ 4))) ≤ #Z) : K * #Z < #(Z + Z) := by
+  by_contra hcon
+  push Not at hcon
+  have hZpos : 0 < #Z := lt_of_lt_of_le (by norm_num) ((le_max_left _ _).trans hC)
+  obtain ⟨hK, N, hN, B, hB, h1⟩ := dense_model hZ hZpos hcon
+  have : NeZero N := ⟨by omega⟩
   have hε : (0 : ℝ) < 1 / (8 * K ^ 4) := by positivity
-  apply roth_3ap_theorem (G := ZMod N) _ hε _ B _ hB3
+  apply roth_3ap_theorem (G := ZMod N) _ hε _ B _ hB
   · rw [ZMod.card]
-    have := le_max_right 1 (cornersTheoremBound ((1 : ℝ) / (8 * K ^ 4)))
-    omega
-  · rw [ZMod.card, hBcard]
-    have h1 : N ≤ 8 * K ^ 4 * #Z' := by
-      have := Nat.mul_le_mul_left (K ^ 4) hZ'card
-      calc N = 2 * #D := rfl
-        _ ≤ 2 * (K ^ 4 * #Z) := by omega
-        _ ≤ 2 * (K ^ 4 * (4 * #Z')) := by
-            have := Nat.mul_le_mul_left (K ^ 4) hZ'card; omega
-        _ = 8 * K ^ 4 * #Z' := by ring
-    have h2 : (N : ℝ) ≤ 8 * K ^ 4 * #Z' := by exact_mod_cast h1
+    exact ((le_max_right _ _).trans hC).trans hN
+  · rw [ZMod.card]
+    have h2 : (N : ℝ) ≤ 8 * K ^ 4 * #B := by exact_mod_cast h1
     have h3 : (0 : ℝ) < 8 * K ^ 4 := by positivity
     rw [one_div, inv_mul_le_iff₀ h3]
     exact h2
+
+theorem large_doubling (K : ℕ) :
+    ∃ C : ℕ, ∀ Z : Finset ℤ, ThreeAPFree (Z : Set ℤ) → C ≤ #Z → K * #Z < #(Z + Z) :=
+  ⟨_, large_doubling_corners K⟩
 
 end IsoStrip

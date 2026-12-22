@@ -16,6 +16,15 @@ lemma alpha_mid {S : Set Pt} (hS : IsoFree S) {a b m y y' : ℤ} (hab : a ≠ b)
     (hy : y' ≠ y) (ha : (a, y) ∈ S) (hb : (b, y) ∈ S) : (m, y') ∉ S :=
   fun hm' => hS _ ha _ hb _ hm' (types_I hab hm hy)
 
+/-- `S` contains no triangle of type (α). -/
+def AlphaFree (S : Set Pt) : Prop := ∀ a b m y y' : ℤ, a ≠ b → a + b = 2 * m → y' ≠ y → (a, y) ∈ S → (b, y) ∈ S → (m, y') ∉ S
+
+lemma IsoFree.alphaFree {S : Set Pt} (hS : IsoFree S) : AlphaFree S :=
+  fun _ _ _ _ _ hab hm hy ha hb => alpha_mid hS hab hm hy ha hb
+
+/-- Sets without three-term progressions and with at least `C0` elements have doubling larger than `K`. -/
+def Doubling (K C0 : ℕ) : Prop := ∀ Z : Finset ℤ, ThreeAPFree (Z : Set ℤ) → C0 ≤ #Z → K * #Z < #(Z + Z)
+
 /-- Empty columns of `S` in the strip `[1,n] × [0,k-1]`. -/
 def emptyCols (n k : ℕ) (S : Finset Pt) : Finset ℤ :=
   (Icc 1 (n : ℤ)).filter (fun x => #((Ico 0 (k : ℤ)).filter (fun y => (x, y) ∈ S)) = 0)
@@ -24,17 +33,15 @@ def emptyCols (n k : ℕ) (S : Finset Pt) : Finset ℤ :=
 def multiCols (n k : ℕ) (S : Finset Pt) : Finset ℤ :=
   (Icc 1 (n : ℤ)).filter (fun x => 2 ≤ #((Ico 0 (k : ℤ)).filter (fun y => (x, y) ∈ S)))
 
-theorem core_bound (k : ℕ) :
-    ∃ C0 : ℕ, ∀ (n : ℕ) (S : Finset Pt), (∀ P ∈ S, InStrip n k P) → IsoFree (S : Set Pt) →
+theorem core_alpha {k C0 : ℕ} (hC0 : Doubling (2 * (k * k) + 1) C0) (n : ℕ) (S : Finset Pt)
+    (hSin : ∀ P ∈ S, InStrip n k P) (hS : AlphaFree (S : Set Pt)) :
       ∃ m : ℕ, #S + #(emptyCols n k S) ≤ n + k * k * m ∧ #(multiCols n k S) ≤ k * k * m ∧
         (2 * C0 ≤ m → #S < n) := by
   classical
-  obtain ⟨C0, hC0⟩ := large_doubling (2 * (k * k) + 1)
   have hC0pos : 0 < C0 := by
     rcases Nat.eq_zero_or_pos C0 with h | h
     · have := hC0 ∅ (by simp [ThreeAPFree]) (by omega); simp at this
     · exact h
-  refine ⟨C0, fun n S hSin hS => ?_⟩
   unfold emptyCols multiCols
   rw [filter_congr (q := fun x => ∀ y ∈ Ico 0 (k : ℤ), (x, y) ∉ S)
     (fun x _ => by rw [card_eq_zero, filter_eq_empty_iff])]
@@ -117,8 +124,8 @@ theorem core_bound (k : ℕ) :
     refine ⟨⟨by omega, by omega⟩, fun y _ hmy => ?_⟩
     by_cases h1 : y = p.1
     · rw [h1] at hmy
-      exact alpha_mid hS hab hm (ne_of_lt hp.2) ha.2.2 hb.2.2 hmy
-    · exact alpha_mid hS hab hm h1 ha.2.1 hb.2.1 hmy
+      exact hS _ _ _ _ _ hab hm (ne_of_lt hp.2) ha.2.2 hb.2.2 hmy
+    · exact hS _ _ _ _ _ hab hm h1 ha.2.1 hb.2.1 hmy
   have hmulti : #(cols.filter (fun x => 2 ≤ #(rows.filter (fun y => (x, y) ∈ S)))) ≤
       ∑ p ∈ P, #(X p) := by
     rw [card_filter, hXsum]
@@ -211,6 +218,25 @@ theorem core_bound (k : ℕ) :
       _ = 2 * (k * k) * #Z := by ring
   have h3 : (2 * (k * k) + 1) * #Z = 2 * (k * k) * #Z + #Z := by ring
   omega
+
+theorem core_bound (k : ℕ) :
+    ∃ C0 : ℕ, ∀ (n : ℕ) (S : Finset Pt), (∀ P ∈ S, InStrip n k P) → IsoFree (S : Set Pt) →
+      ∃ m : ℕ, #S + #(emptyCols n k S) ≤ n + k * k * m ∧ #(multiCols n k S) ≤ k * k * m ∧
+        (2 * C0 ≤ m → #S < n) := by
+  obtain ⟨C0, hC0⟩ := large_doubling (2 * (k * k) + 1)
+  exact ⟨C0, fun n S h1 h2 => core_alpha hC0 n S h1 h2.alphaFree⟩
+
+/-- Explicit form: bounded excess and few special columns for sets without triangles of type (α). -/
+theorem alpha_bound {k C0 : ℕ} (hC0 : Doubling (2 * (k * k) + 1) C0) (n : ℕ) (S : Finset Pt)
+    (hSin : ∀ P ∈ S, InStrip n k P) (hS : AlphaFree (S : Set Pt)) :
+    #S ≤ n + 2 * (k * k) * C0 ∧ (n ≤ #S → #(emptyCols n k S) ≤ 2 * (k * k) * C0 ∧ #(multiCols n k S) ≤ 2 * (k * k) * C0) := by
+  obtain ⟨m, h1, h2, h3⟩ := core_alpha hC0 n S hSin hS
+  have h4 : m < 2 * C0 → k * k * m ≤ 2 * (k * k) * C0 := fun hm => by
+    calc k * k * m ≤ k * k * (2 * C0) := Nat.mul_le_mul_left _ hm.le
+      _ = 2 * (k * k) * C0 := by ring
+  rcases Nat.lt_or_ge m (2 * C0) with hm | hm
+  · have := h4 hm; exact ⟨by omega, fun _ => ⟨by omega, by omega⟩⟩
+  · have := h3 hm; exact ⟨by omega, fun h => by omega⟩
 
 /-- **Theorem (bounded excess).** For every number of rows `k` there is `C` with
 `T(n,k) ≤ n + C` for all `n`. -/

@@ -32,6 +32,13 @@ and `Quot.sound`.
 | `thm:bounded` | `bounded_excess` (core: `core_bound`) | `Bounded.lean` | `T(n,k) ≤ n + C_k` for every `k`; uses only type α (`alpha_mid`) |
 | `cor:special` | `few_special_columns` | `Bounded.lean` | `|S| ≥ n` ⇒ boundedly many empty columns and columns with ≥ 2 points |
 | `thm:growth` | `Growth.growth`, `Growth.growth_rate`, `Growth.excess_unbounded` | `Growth.lean`, `GrowthRate.lean` | `T(n, p_f + 1) ≥ n + f - 1` for the prime construction; `T(n,k) ≥ n + c k / log k`; Chebyshev's bounds from Mathlib |
+| `lem:stretch`, `lem:cover`, `thm:structure` | `Blocks.ap_of_run`, `Blocks.cover`, `Blocks.structure_thm` | `Blocks.lean` | for sets without triangles of type α and with `|S| ≥ n`; constants differ from the paper |
+| `thm:periodic` | `Periodic.eventually_periodic` (core: `Periodic.transfer`, `Periodic.periodic`) | `Back.lean`, `Periodic.lean`, `Families.lean` | `T(n+p,k) = T(n,k) + p` for `n ≥ n0` |
+| `thm:effective` | `Effective.effective`, `Effective.excess_computable` | `Effective.lean` | `T`, the threshold, the period and the limiting excess are primitive recursive |
+| `thm:general` | `Periodic.general` | `Presburger.lean` | Presburger definability in the sense of Mathlib; computability from the formulas is not formalized |
+| `cor:rect` | `Periodic.rect_lattice` | `Families.lean` | cells `1 × √lam`, every real `lam > 0` |
+| `prop:seven`, `prop:nine` | `Examples.seven`, `Examples.nine` | `Shapes.lean`, `Examples.lean` | `lem:pump` is replaced by a finite list of shapes |
+| upper bound for `E(k)` | `Upper.upper` | `Upper.lean` | conditional: `StrongRoth` (Kelley–Meka, Bloom–Sisask) is a hypothesis |
 | `thm:n+2` | `card_le` | `ThreeRows.lean` | `T(n,3) ≤ n + 2` for every `n ≥ 0`; kernel-checked certificate |
 | lower bound, even `n` | `wu_even` (`lowerSet_isoFree`) | `ThreeLower.lean` | `T(n,3) = n + 2` for even `n ≥ 6` |
 | `thm:odd`, `lem:patterns` | `card_le_odd` (`Inv`, `inv_step`), `wu_odd` | `ThreeOdd.lean` | `T(n,3) ≤ n + 1` for odd `n ≥ 3`, `= n + 1` for odd `n ≥ 5` |
@@ -86,6 +93,20 @@ column `x` (`fc_side`).
 `bounded_excess k`: `∃ C, ∀ n S, S ⊆ [1,n] × [0,k) → IsoFree S → #S ≤ n + C`.`
 `few_special_columns k`: under `n ≤ #S` also `#(emptyCols n k S) ≤ C` and `#(multiCols n k S) ≤ C`.`
 The formal constant uses `k*k` pairs instead of `k(k-1)/2`.
+
+### Periodicity (`Back.lean`, `Blocks.lean`, `Periodic.lean`)
+
+`T F n k` is the largest size of a subset of `[1,n] × [0,k)` that contains no member of `F`; a family `F` is a predicate on `s`-tuples of
+points, and `Iso` is the family of isosceles triangles (`T_iso_spec`).
+
+- `Back.Eqv A C M v w`: the integer vectors `v`, `w` satisfy the same inequalities `0 < a • v + c` with `|a i| ≤ A`, `|c| ≤ C`, and are
+  congruent modulo `M`. `Back.back`: if `v`, `w` are equivalent for larger explicit parameters, every further coordinate of `v` has a
+  partner for `w`. This replaces quantifier elimination.
+- `Blocks.structure_thm`: `[1,n]` is cut into `num k C0` blocks; each is a single column or has one point in every column, and its content depends only
+  on the column modulo `per k`.
+- `Periodic.transfer`: if `n` and `n'` are equivalent, a set for `n` gives a set for `n'` with the same excess. The ends of the blocks are moved
+  with `back`, and a member of `F` in the new set is pulled back to the old one.
+- `Periodic.periodic`: the explicit threshold and period are `(par k C0 s q).2.1` and `(par k C0 s q).2.2`.
 
 ### Three rows (`ThreeRows.lean`, `ThreeLower.lean`, `ThreeOdd.lean`)
 
