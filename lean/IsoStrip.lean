@@ -17,3 +17,4 @@ import IsoStrip.Four.Odd
 import IsoStrip.Four.Small
 import IsoStrip.Four.Even
 import IsoStrip.Four.EvenSets
+import IsoStrip.Five.Main

@@ -40,6 +40,7 @@ and `Quot.sound`.
 | `thm:four` | `Four.card_le`, `Four.even_eq` | `Four/Main.lean` | `T(n,4) ≤ n + 2` for `n ≥ 2`; `= n + 2` for even `n ≥ 6` |
 | `thm:four-odd` | `Four.card_le_odd`, `Four.odd_eq` | `Four/Odd.lean` | `T(n,4) = n + 1` for odd `n ≥ 15` |
 | `thm:four-all` | `Four.T4_eq` | `Four/Small.lean` | `T(n,4)` for every `n ≥ 1` |
+| `thm:five` | `Five.T5_eq`, `Five.five_eq` | `Five/Main.lean` | `T(n,5)` for every `n ≥ 1`; `= n + 2` for `n ≥ 22` |
 | `thm:extremal` | `Four.extremal`, `Four.extremal_card` | `Four/EvenSets.lean` | even `n ≥ 14`: the sets of `n + 2` points are the `2n + 16` listed words |
 
 ### `lem:long`
@@ -150,6 +151,22 @@ list (`stepK_sound`, `pass_of_card`), given the bound `m + 1` for odd `15 ≤ m 
 
 `OddCert`, `EvenCert` and `EvenLoc` take 2.5 to 4.5 minutes each and up to 10 GB; do not build them at the same time
 on a machine with 32 GB.
+
+### Five rows (`Five/`)
+
+A set is a function `f` from columns to 5-bit masks (`Good f n`), `cnt f n` is its number of points in the first `n` columns, and
+`Bd n` is the statement `cnt f n ≤ n + g n` for all `f`. `Main.lean` proves `Bd n` by strong induction (`bound`).
+
+- `Defs.lean`, `Sound.lean`: a depth-first search `go` over words of columns with a parameter record `Par` (which counts are allowed, which
+  nodes are leaves), and its soundness `go_sound`. `Data.lean` (from `gen_five.py`) lists the triangles of extent at most 15 that are not of type α or β; the
+  search tests them by bit operations and forbids α and β triangles at every distance.
+- `n ≤ 51`: `BaseDefs.lean`, `BaseSound.lean` (`base_case`), and `Base0.lean` … `Base18.lean` with the 74 parts of the search (from `gen_five_base.cpp`).
+- `n ≥ 52`: `FarDefs.lean` (`loc_ok`, `dep_ok`), `First0.lean`, `First1.lean` (from `gen_five_first.cpp`), and `Far.lean` (`far_case`) with the lemmas of the
+  paper: `first_clean`, `loc`, `dep`.
+- `Lower.lean`: sets with `n + g n` points, and the passage between functions and `Finset`s of points.
+
+Every part of the searches is one theorem proved by `decide +kernel`. A `Base` or `First` file takes one to two minutes and about 4 GB; build them one
+after another on a machine with 32 GB.
 
 ## Differences from the paper
 
