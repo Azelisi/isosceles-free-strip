@@ -12,4 +12,8 @@ import IsoStrip.ThreeOdd
 import IsoStrip.TwoRows
 import IsoStrip.ThreeExtremal
 import IsoStrip.Four.Main
+import IsoStrip.Four.Search
 import IsoStrip.Four.Odd
+import IsoStrip.Four.Small
+import IsoStrip.Four.Even
+import IsoStrip.Four.EvenSets

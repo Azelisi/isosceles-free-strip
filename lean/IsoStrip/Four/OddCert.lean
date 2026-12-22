@@ -7,11 +7,14 @@ namespace Four
 
 set_option maxRecDepth 100000
 
-theorem shapes0_ok : shapes0.all (shStep 1) = true := by decide +kernel
-theorem shapes1_ok : shapes1.all (shStep 0) = true := by decide +kernel
+def noW (_ : ℕ) (_ : List ℕ) : Bool := false
+def noSh (_ : List ℕ) (_ _ : ℕ) (_ : List ℕ) (_ : ℕ) : Bool := false
+
+theorem shapes0_ok : shapes0.all (shStep 1 noSh shapes1 1) = true := by decide +kernel
+theorem shapes1_ok : shapes1.all (shStep 1 noSh shapes0 0) = true := by decide +kernel
 
 def root (c : ℕ) : Bool :=
-  stepK 0 0 0 1 c (near [] c) fun j sl' ag' => explore 35 1 [c] j sl' ag'
+  stepK 1 14 0 0 0 1 c (near [] c) (noW 1 [c]) fun j sl' ag' => explore 1 14 noW (leaf shapes0) 35 1 [c] j sl' ag'
 
 theorem root0 : root 0 = true := by decide +kernel
 theorem root1 : root 1 = true := by decide +kernel
@@ -30,7 +33,7 @@ theorem root13 : root 13 = true := by decide +kernel
 theorem root14 : root 14 = true := by decide +kernel
 theorem root15 : root 15 = true := by decide +kernel
 
-theorem explore_root : explore 36 0 [] 0 0 0 = true := by
+theorem explore_root : explore 1 14 noW (leaf shapes0) 36 0 [] 0 0 0 = true := by
   show (List.range 16).all root = true
   simp only [List.all_eq_true, List.mem_range]
   intro c hc

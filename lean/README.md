@@ -31,14 +31,16 @@ and `Quot.sound`.
 | `lem:roth` | `large_doubling` (core: `ruzsa_model`) | `AddComb.lean` | Roth (`roth_3ap_theorem`) and Plünnecke–Ruzsa from Mathlib; the modelling argument is proved here |
 | `thm:bounded` | `bounded_excess` (core: `core_bound`) | `Bounded.lean` | `T(n,k) ≤ n + C_k` for every `k`; uses only type α (`alpha_mid`) |
 | `cor:special` | `few_special_columns` | `Bounded.lean` | `|S| ≥ n` ⇒ boundedly many empty columns and columns with ≥ 2 points |
-| `thm:n+2` via `rem:potential` | `card_le` | `ThreeRows.lean` | `T(n,3) ≤ n + 2` for every `n ≥ 0`; kernel-checked certificate |
+| `thm:n+2` | `card_le` | `ThreeRows.lean` | `T(n,3) ≤ n + 2` for every `n ≥ 0`; kernel-checked certificate |
 | lower bound, even `n` | `wu_even` (`lowerSet_isoFree`) | `ThreeLower.lean` | `T(n,3) = n + 2` for even `n ≥ 6` |
 | `thm:odd`, `lem:patterns` | `card_le_odd` (`Inv`, `inv_step`), `wu_odd` | `ThreeOdd.lean` | `T(n,3) ≤ n + 1` for odd `n ≥ 3`, `= n + 1` for odd `n ≥ 5` |
 | `thm:main` (Wu's conjecture) | `wu` | `ThreeOdd.lean` | for `n ≥ 5`: `T(n,3) = n + 2` (even `n`), `n + 1` (odd `n`) |
 | `cor:extremal3` | `extremal_even` | `ThreeExtremal.lean` | even `n ≥ 8`, `#S = n + 2` ⇒ `S` is `lowerSet n` or its reflection (`reflSet`) |
 | `thm:two` via `rem:two` | `two_rows` | `TwoRows.lean` | `T(n,2) = n` for `n ≥ 4` |
-| `thm:four` via `rem:four` | `Four.card_le`, `Four.even_eq` | `Four/Main.lean` | `T(n,4) ≤ n + 2` for `n ≥ 2`; `= n + 2` for even `n ≥ 6` |
-| `thm:four-odd` via `rem:four-odd` | `Four.card_le_odd`, `Four.odd_eq` | `Four/Odd.lean` | `T(n,4) = n + 1` for odd `n ≥ 15` |
+| `thm:four` | `Four.card_le`, `Four.even_eq` | `Four/Main.lean` | `T(n,4) ≤ n + 2` for `n ≥ 2`; `= n + 2` for even `n ≥ 6` |
+| `thm:four-odd` | `Four.card_le_odd`, `Four.odd_eq` | `Four/Odd.lean` | `T(n,4) = n + 1` for odd `n ≥ 15` |
+| `thm:four-all` | `Four.T4_eq` | `Four/Small.lean` | `T(n,4)` for every `n ≥ 1` |
+| `thm:extremal` | `Four.extremal`, `Four.extremal_card` | `Four/EvenSets.lean` | even `n ≥ 14`: the sets of `n + 2` points are the `2n + 16` listed words |
 
 ### `lem:long`
 
@@ -85,8 +87,7 @@ The formal constant uses `k*k` pairs instead of `k(k-1)/2`.
 
 ### Three rows (`ThreeRows.lean`, `ThreeLower.lean`, `ThreeOdd.lean`)
 
-`card_le`: `0 ≤ n`, `S ⊆ [1,n] × [0,3)`, `IsoFree S` ⇒ `#S ≤ n + 2`. The proof is the second proof of
-`thm:n+2` (`rem:potential`), not the counting argument of Cases A–C. A column is a 3-bit mask, a state is the last four columns (`state`, a number `< 4096`), and
+`card_le`: `0 ≤ n`, `S ⊆ [1,n] × [0,3)`, `IsoFree S` ⇒ `#S ≤ n + 2`. A column is a 3-bit mask, a state is the last four columns (`state`, a number `< 4096`), and
 `φ` is a potential on states with `φ(0) = 2`. For every state `s` and column `c` either
 `|c| + φ(s') ≤ φ(s) + 1`, or the five columns `s, c` contain an isosceles triangle, whose three
 points are stored as a witness. `PHI` and `WIT` pack `φ` (2 bits per state) and the witnesses
@@ -131,15 +132,24 @@ three points of the window). `Defs.lean` defines the check `okI`; `Cert0.lean` �
 it block by block with `decide +kernel` (one theorem per block keeps the kernel's memory at about 6 GB
 per file; about two minutes per file). `Bound.lean` follows the certificate along an isosceles-free
 set (`idx`, `skey`, `walk`) and gets `#S ≤ n + 3`; `TightData.lean` (from `gen_four.cpp 256 file`)
-and `Tight.lean` exclude `#S = n + 3` for `n ≥ 2` by the pattern induction of `rem:four`. `Main.lean`
+and `Tight.lean` exclude `#S = n + 3` for `n ≥ 2` by the pattern induction of `thm:four`. `Main.lean`
 combines them. Building all of `Four/` takes about 30 minutes of CPU; do not build more than three
 certificate files at once on a machine with 32 GB.
 
-Odd `n`: `OddDefs.lean` defines a search over the first 36 columns (`explore`) and a check that the 702
-shapes `H r^a s^b T` of `OddData.lean` (from `gen_four_odd.cpp 36 9 file`) are closed under adding a
-column (`shStep`); `OddCert.lean` runs both in the kernel (about 2.5 minutes, 10 GB). `Odd.lean`
-proves by strong induction on `n` that every prefix of a set with `n + 2` points is a node of the search or
-has a shape from the list (`OInv`, `stepK_sound`), and none of odd length `L ≥ 15` has `L + 2` points.
+Sets with `n + 2` points: `OddDefs.lean` defines, for either parity of `n`, a search over the first 36 columns
+(`explore`) and a check that a list of shapes `H r^a s^b T` is closed under adding a column (`shStep`).
+`Search.lean` proves that every prefix of a set with `n + 2` points is a node of the search or has a shape from the
+list (`stepK_sound`, `pass_of_card`), given the bound `m + 1` for odd `15 ≤ m < n` (`hyp_of_card`).
+
+- Odd `n`: `OddData.lean` (702 shapes, `gen_four_odd 36 9 file 1`), `OddCert.lean`; `Odd.lean` is the strong
+  induction. `Small.lean` runs the same search to length 11 and gives `T4_eq`.
+- Even `n`: `EvenData.lean` (706 shapes, `gen_four_odd 36 9 file 0`), `EvenDefs.lean` (the list `codes n` of the
+  extremal words), `EvenCert.lean`; `Even.lean` proves that every set of `n + 2` points is a listed word (`classify`).
+  `EvenLoc.lean` checks the words with runs of at most 12 columns, and `EvenSets.lean` reduces all words to these,
+  so all listed words are isosceles-free, and counts them.
+
+`OddCert`, `EvenCert` and `EvenLoc` take 2.5 to 4.5 minutes each and up to 10 GB; do not build them at the same time
+on a machine with 32 GB.
 
 ## Differences from the paper
 
