@@ -10,6 +10,8 @@ lake build
 Every theorem compiles without `sorry`; `#print axioms` shows only `propext`, `Classical.choice`
 and `Quot.sound`.
 
+The file `Axioms.lean` prints the axioms of the main theorems (`lake env lean Axioms.lean`). GitHub Actions builds the project and runs this check.
+
 ## Definitions (`IsoStrip/Basic.lean`)
 
 - a point is `ℤ × ℤ` (column, row); `d2` is the squared distance; `cross A B C` is twice the signed area;
@@ -34,6 +36,7 @@ and `Quot.sound`.
 | `thm:growth` | `Growth.growth`, `Growth.growth_rate`, `Growth.excess_unbounded` | `Growth.lean`, `GrowthRate.lean` | `T(n, p_f + 1) ≥ n + f - 1` for the prime construction; `T(n,k) ≥ n + c k / log k`; Chebyshev's bounds from Mathlib |
 | `lem:stretch`, `lem:cover`, `thm:structure` | `Blocks.ap_of_run`, `Blocks.cover`, `Blocks.structure_thm` | `Blocks.lean` | for sets without triangles of type α and with `|S| ≥ n` |
 | `lem:tworows` | `Remarks.two_rows` | `Remarks.lean` | two rows contain together at most `n + 3` points |
+| `prop:runs` for `k ≤ 8` | `Runs.runs`, `Runs.len_sharp` | `Runs.lean`, `RunsAll.lean` | blocks with more than `L_k` columns lie in one row; `L_k` is optimal for words; the search runs in the kernel |
 | `prop:append` | `Remarks.append_run` | `Remarks.lean` | `T(n,k) + N ≤ T(N,k+1) + n + k^2` for `N ≥ n + k^2`: the excess for one `n` survives for all large `N` |
 | `prop:behrend` | `Remarks.alpha_excess`, `Remarks.alpha_excess_eventually` | `Remarks.lean` | triangles of type α alone allow an excess of `exp((log k)^2/64)` in `k` rows for some `n`, and in `k + 1` rows for all large `n`; Behrend's bound from Mathlib |
 | `lem:back` | `Back.back_bdd`, `Back.back_iter` | `Back.lean` | explicit parameters and an explicit bound for the partner |
@@ -113,6 +116,13 @@ points, and `Iso` is the family of isosceles triangles (`T_iso_spec`).
 - `Periodic.transfer`: if `n` and `n'` are equivalent, a set for `n` gives a set for `n'` with the same excess. The ends of the blocks are moved
   with `back`, and a member of `F` in the new set is pulled back to the old one.
 - `Periodic.periodic`: the explicit threshold and period are `(par k C0 s q).2.1` and `(par k C0 s q).2.2`.
+
+### Long blocks (`Runs.lean`, `RunsAll.lean`)
+
+`Short k L`: every word with one point per column in `k` rows, neighbouring columns in different rows and more than `L` columns contains an isosceles triangle.
+`Runs.search k L` is an exhaustive search in which every pair of points closes the later cells that complete a triangle (bit masks); `short_of_search` is its
+soundness, and `runs_of_short` applies it to the blocks of `structure_prog`. `RunsAll.lean` runs the search for `k ≤ 8` with `decide +kernel` (about 90 seconds) and
+checks a word of length `L_k` for each `k`. The values for `k = 9, 10, 11` come from `runlen.cpp` and `runlen2.cpp` only.
 
 ### Computability for general families (`Formula.lean`)
 

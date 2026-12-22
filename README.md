@@ -1,5 +1,7 @@
 # Isosceles-free subsets of grids with few rows
 
+[![Lean proofs](https://github.com/Azelisi/isosceles-free-strip/actions/workflows/lean.yml/badge.svg)](https://github.com/Azelisi/isosceles-free-strip/actions/workflows/lean.yml)
+
 Code accompanying the note *Isosceles-free subsets of grids with few rows* by Egor Markin.
 
 Let T(n,k) be the largest number of points of the n × k integer grid such that no three of them form an isosceles triangle of positive area ([OEIS A271914](https://oeis.org/A271914)). The note proves Wu's conjecture:

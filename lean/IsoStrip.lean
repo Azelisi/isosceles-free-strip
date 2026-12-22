@@ -31,3 +31,5 @@ import IsoStrip.Examples
 import IsoStrip.Upper
 import IsoStrip.Formula
 import IsoStrip.Remarks
+import IsoStrip.Runs
+import IsoStrip.RunsAll

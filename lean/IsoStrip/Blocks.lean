@@ -336,9 +336,13 @@ structure Div (S : Set Pt) (B p : ℕ) (n : ℤ) (t : ℕ → ℤ) : Prop where
   peri : ∀ i < B, ∀ x x' y, t i < x → x ≤ t (i + 1) → t i < x' → x' ≤ t (i + 1) → (p : ℤ) ∣ x - x' →
     (x, y) ∈ S → (x', y) ∈ S
 
-theorem structure_thm {k C0 : ℕ} (hC0 : Doubling (2 * (k * k) + 1) C0) (n : ℕ) (S : Finset Pt)
+/-- In each block with more than one column the points of a row form an arithmetic progression. -/
+def Prog (S : Set Pt) (B : ℕ) (t : ℕ → ℤ) : Prop := ∀ i < B, t (i + 1) = t i + 1 ∨ ∀ y, (∃ w, t i + 1 ≤ w ∧ w ≤ t (i + 1) ∧ (w, y) ∈ S) →
+  ∃ d : ℕ, 1 ≤ d ∧ ∃ r : ℤ, ∀ w, t i + 1 ≤ w → w ≤ t (i + 1) → ((w, y) ∈ S ↔ (d : ℤ) ∣ w - r)
+
+theorem structure_prog {k C0 : ℕ} (hC0 : Doubling (2 * (k * k) + 1) C0) (n : ℕ) (S : Finset Pt)
     (hSin : ∀ P ∈ S, InStrip n k P) (hS : AlphaFree (S : Set Pt)) (hn : n ≤ #S) :
-    ∃ t, Div (S : Set Pt) (num k C0) (per k) n t := by
+    ∃ t, Div (S : Set Pt) (num k C0) (per k) n t ∧ Prog (S : Set Pt) (num k C0) t := by
   classical
   obtain ⟨c1, c2⟩ := (alpha_bound hC0 n S hSin hS).2 hn
   obtain ⟨Q, hQ⟩ : ∃ Q, emptyCols n k S ∪ multiCols n k S = Q := ⟨_, rfl⟩
@@ -412,24 +416,15 @@ theorem structure_thm {k C0 : ℕ} (hC0 : Doubling (2 * (k * k) + 1) C0) (n : �
     have := mono (max i (2 * #Q1 + 1)) (le_max_left _ _)
     rw [tn _ (le_max_right _ _)] at this; omega
   have sub : ∀ x, x ∉ Q1 → x ∉ Q := fun x hx h => hx (hQ1 ▸ mem_union_left _ h)
-  refine ⟨t, t0, tn _ cQ1, tm, fun i _ => (tb i).imp id fun hb x x1 x2 => ?_, fun i _ x x' y x1 x2 x1' x2' hxx hxy => ?_⟩
-  · exact hsing x (by have := tge i; omega) (x2.trans (tle _)) (sub x (hb x x1 x2))
-  rcases tb i with hb | hb
-  · obtain rfl : x = x' := by omega
-    exact hxy
-  -- a block of one-point columns
-  have g1 := tge i
-  have g2 := tle (i + 1)
-  have nQ : ∀ w, t i + 1 ≤ w → w ≤ t (i + 1) → w ∉ Q := fun w w1 w2 => sub w (hb w (by omega) w2)
   have row : ∀ w y, (w, y) ∈ S → y ∈ Ico 0 (k : ℤ) := fun w y h => by
     have := hSin _ h; simp only [InStrip] at this; rw [mem_Ico]; omega
-  refine cover (k := k) (R := Ico 0 (k : ℤ)) (by rw [Int.card_Ico]; simp) (P := fun w y => (w, y) ∈ (S : Set Pt)) (a := t i + 1) (b := t (i + 1))
-    (fun w w1 w2 => ?_) (fun w y y' w1 w2 h h' => ?_) (fun y hy hw => ?_) (by omega) x2 (by omega) x2' hxx hxy (row _ _ hxy)
-  · obtain ⟨y, h, -⟩ := hsing w (by omega) (by omega) (nQ w w1 w2)
-    exact ⟨y, row _ _ h, h⟩
-  · obtain ⟨y0, -, h0⟩ := hsing w (by omega) (by omega) (nQ w w1 w2)
-    rw [h0 _ h, h0 _ h']
-  · -- the row `y` has points on both sides of the block
+  have prog : ∀ i, (∀ x, t i < x → x ≤ t (i + 1) → x ∉ Q1) → ∀ y, (∃ w, t i + 1 ≤ w ∧ w ≤ t (i + 1) ∧ (w, y) ∈ S) →
+      ∃ d : ℕ, 1 ≤ d ∧ ∃ r : ℤ, ∀ w, t i + 1 ≤ w → w ≤ t (i + 1) → ((w, y) ∈ S ↔ (d : ℤ) ∣ w - r) := by
+    intro i hb y hw
+    have g1 := tge i
+    have g2 := tle (i + 1)
+    have nQ : ∀ w, t i + 1 ≤ w → w ≤ t (i + 1) → w ∉ Q := fun w w1 w2 => sub w (hb w (by omega) w2)
+    have hy : y ∈ Ico 0 (k : ℤ) := by obtain ⟨w, -, -, h⟩ := hw; exact row _ _ h
     obtain ⟨w0, w1, w2, hw⟩ := hw
     obtain ⟨a1, ⟨a2, a3⟩, a4⟩ := Int.exists_least_of_bdd (P := fun w => t i + 1 ≤ w ∧ (w, y) ∈ S) ⟨t i, fun _ h => by omega⟩ ⟨w0, w1, hw⟩
     obtain ⟨b1, ⟨b2, b3⟩, b4⟩ := Int.exists_greatest_of_bdd (P := fun w => w ≤ t (i + 1) ∧ (w, y) ∈ S) ⟨t (i + 1), fun _ h => h.1⟩ ⟨w0, w2, hw⟩
@@ -453,6 +448,28 @@ theorem structure_thm {k C0 : ℕ} (hC0 : Doubling (2 * (k * k) + 1) C0) (n : �
         · exact z3' w hq (by omega) v
         · exact nQ w h h' hq) z2 z2'
     exact ⟨d, d1, z, fun w u v => hd w (by omega) (by omega)⟩
+  refine ⟨t, ⟨t0, tn _ cQ1, tm, fun i _ => (tb i).imp id fun hb x x1 x2 => ?_, fun i _ x x' y x1 x2 x1' x2' hxx hxy => ?_⟩, fun i _ => (tb i).imp id fun hb y hw => prog i hb y hw⟩
+  · exact hsing x (by have := tge i; omega) (x2.trans (tle _)) (sub x (hb x x1 x2))
+  rcases tb i with hb | hb
+  · obtain rfl : x = x' := by omega
+    exact hxy
+  -- a block of one-point columns
+  have g1 := tge i
+  have g2 := tle (i + 1)
+  have nQ : ∀ w, t i + 1 ≤ w → w ≤ t (i + 1) → w ∉ Q := fun w w1 w2 => sub w (hb w (by omega) w2)
+  refine cover (k := k) (R := Ico 0 (k : ℤ)) (by rw [Int.card_Ico]; simp) (P := fun w y => (w, y) ∈ (S : Set Pt)) (a := t i + 1) (b := t (i + 1))
+    (fun w w1 w2 => ?_) (fun w y y' w1 w2 h h' => ?_) (fun y hy hw => ?_) (by omega) x2 (by omega) x2' hxx hxy (row _ _ hxy)
+  · obtain ⟨y, h, -⟩ := hsing w (by omega) (by omega) (nQ w w1 w2)
+    exact ⟨y, row _ _ h, h⟩
+  · obtain ⟨y0, -, h0⟩ := hsing w (by omega) (by omega) (nQ w w1 w2)
+    rw [h0 _ h, h0 _ h']
+  · exact prog i hb y hw
+
+/-- The structure theorem (thm:structure). -/
+theorem structure_thm {k C0 : ℕ} (hC0 : Doubling (2 * (k * k) + 1) C0) (n : ℕ) (S : Finset Pt)
+    (hSin : ∀ P ∈ S, InStrip n k P) (hS : AlphaFree (S : Set Pt)) (hn : n ≤ #S) :
+    ∃ t, Div (S : Set Pt) (num k C0) (per k) n t :=
+  (structure_prog hC0 n S hSin hS hn).imp fun _ h => h.1
 
 end Blocks
 end IsoStrip

@@ -1,0 +1,42 @@
+name: Lean proofs
+
+on:
+  push:
+    branches: [main]
+    paths: ["lean/**", ".github/workflows/lean.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          auto-config: false
+          use-mathlib-cache: true
+      - name: Build the certificates, two at a time
+        working-directory: lean
+        run: |
+          mods=$(ls IsoStrip/Four/Cert*.lean IsoStrip/Five/Base[0-9]*.lean IsoStrip/Five/First[0-9]*.lean IsoStrip/RunsAll.lean | sed 's/\.lean$//; s#/#.#g')
+          echo "$mods" | xargs -n 2 lake build
+      - name: Build everything
+        working-directory: lean
+        run: lake build
+      - name: Check the axioms
+        working-directory: lean
+        run: |
+          lake env lean Axioms.lean | tee axioms.txt
+          python3 - <<'PY'
+          import re
+          s = open('axioms.txt').read()
+          found = re.findall(r"depends on axioms: \[([^\]]*)\]", s)
+          bad = {a.strip() for x in found for a in x.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+          n = open('Axioms.lean').read().count('#print axioms')
+          assert len(found) == n and not bad, (len(found), n, bad)
+          PY
