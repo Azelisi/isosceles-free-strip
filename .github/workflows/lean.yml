@@ -23,8 +23,14 @@ jobs:
       - name: Build the certificates, two at a time
         working-directory: lean
         run: |
-          mods=$(ls IsoStrip/Four/Cert*.lean IsoStrip/Five/Base[0-9]*.lean IsoStrip/Five/First[0-9]*.lean IsoStrip/RunsAll.lean | sed 's/\.lean$//; s#/#.#g')
+          mods=$(ls IsoStrip/Four/Cert*.lean IsoStrip/Five/Base[0-9]*.lean IsoStrip/Five/First[0-9]*.lean | sed 's/\.lean$//; s#/#.#g')
           echo "$mods" | xargs -n 2 lake build
+      - name: Build the largest files one at a time
+        working-directory: lean
+        run: |
+          for m in RunsAll Four.EvenCert Four.OddCert Four.Small Examples Effective Formula; do
+            lake build IsoStrip.$m
+          done
       - name: Build everything
         working-directory: lean
         run: lake build

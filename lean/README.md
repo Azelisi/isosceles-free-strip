@@ -12,6 +12,9 @@ and `Quot.sound`.
 
 The file `Axioms.lean` prints the axioms of the main theorems (`lake env lean Axioms.lean`). GitHub Actions builds the project and runs this check.
 
+A plain `lake build` compiles several large files at once and can need more than 27 GB of memory. On a smaller machine build the largest files one at a time first, as in
+`.github/workflows/lean.yml`; the largest one needs about 11 GB.
+
 ## Definitions (`IsoStrip/Basic.lean`)
 
 - a point is `ℤ × ℤ` (column, row); `d2` is the squared distance; `cross A B C` is twice the signed area;
@@ -121,7 +124,7 @@ points, and `Iso` is the family of isosceles triangles (`T_iso_spec`).
 
 `Short k L`: every word with one point per column in `k` rows, neighbouring columns in different rows and more than `L` columns contains an isosceles triangle.
 `Runs.search k L` is an exhaustive search in which every pair of points closes the later cells that complete a triangle (bit masks); `short_of_search` is its
-soundness, and `runs_of_short` applies it to the blocks of `structure_prog`. `RunsAll.lean` runs the search for `k ≤ 8` with `decide +kernel` (about 90 seconds) and
+soundness, and `runs_of_short` applies it to the blocks of `structure_prog`. `RunsAll.lean` runs the search for `k ≤ 8` with `decide +kernel` (about 90 seconds and 11 GB) and
 checks a word of length `L_k` for each `k`. The values for `k = 9, 10, 11` come from `runlen.cpp` and `runlen2.cpp` only.
 
 ### Computability for general families (`Formula.lean`)
