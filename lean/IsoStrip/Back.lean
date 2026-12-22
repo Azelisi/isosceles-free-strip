@@ -49,10 +49,19 @@ lemma lin_mod (h : ∀ i, (M : ℤ) ∣ v i - w i) (a : Fin d → ℤ) (c : ℤ)
     simp only [lin, mul_sub, sum_sub_distrib]; ring
   rw [this]; exact dvd_sum fun i _ => (h i).mul_left _
 
-/-- One more coordinate. -/
-theorem back (hA : 1 ≤ A) (hM : 1 ≤ M)
+lemma abs_lin_le {D E : ℤ} {a : Fin d → ℤ} {c : ℤ} (ha : ∀ i, |a i| ≤ D) (hc : |c| ≤ E) (w : Fin d → ℤ) :
+    |lin a c w| ≤ D * ∑ i, |w i| + E := by
+  unfold lin
+  refine (abs_add_le _ _).trans (add_le_add ((abs_sum_le_sum_abs _ _).trans ?_) hc)
+  rw [mul_sum]
+  refine sum_le_sum fun i _ => ?_
+  rw [abs_mul]; exact mul_le_mul_of_nonneg_right (ha i) (abs_nonneg _)
+
+/-- One more coordinate, with a bound for the partner. -/
+theorem back_bdd (hA : 1 ≤ A) (hM : 1 ≤ M)
     (h : Eqv (2 * (A.factorial * A)) (2 * (A.factorial * C + 1) + A.factorial * M) (A.factorial * M) v w) (x : ℤ) :
-    ∃ y, Eqv A C M (Fin.snoc v x : Fin (d + 1) → ℤ) (Fin.snoc w y) := by
+    ∃ y, Eqv A C M (Fin.snoc v x : Fin (d + 1) → ℤ) (Fin.snoc w y) ∧
+      |y| ≤ A.factorial * A * ∑ i, |w i| + (A.factorial * C + 1) + A.factorial * M := by
   obtain ⟨L, hL⟩ : ∃ L, A.factorial = L := ⟨_, rfl⟩
   have hL0 : 0 < L := hL ▸ A.factorial_pos
   have hdiv : ∀ b : ℕ, 1 ≤ b → b ≤ A → b ∣ L := fun b h1 h2 => hL ▸ Nat.dvd_factorial h1 h2
@@ -61,10 +70,10 @@ theorem back (hA : 1 ≤ A) (hM : 1 ≤ M)
   have hM0' : (0 : ℤ) < M := by exact_mod_cast hM
   have hLM : (0 : ℤ) < L * M := mul_pos hL0' hM0'
   -- it is enough to keep the position of `L x` among the values of the forms with coefficients `≤ L A`
-  suffices H : ∃ y : ℤ, (M : ℤ) ∣ x - y ∧ ∀ (a : Fin d → ℤ) (c : ℤ), (∀ i, |a i| ≤ L * A) → |c| ≤ L * C + 1 →
+  suffices H : ∃ y : ℤ, |y| ≤ L * A * ∑ i, |w i| + (L * C + 1) + L * M ∧ (M : ℤ) ∣ x - y ∧ ∀ (a : Fin d → ℤ) (c : ℤ), (∀ i, |a i| ≤ L * A) → |c| ≤ L * C + 1 →
       (lin a c v < L * x ↔ lin a c w < L * y) by
-    obtain ⟨y, hy, hG⟩ := H
-    refine ⟨y, fun a c ha hc => ?_, fun i => ?_⟩
+    obtain ⟨y, hyb, hy, hG⟩ := H
+    refine ⟨y, ⟨fun a c ha hc => ?_, fun i => ?_⟩, hL ▸ hyb⟩
     · rw [lin_snoc, lin_snoc]
       obtain ⟨b, hb⟩ : ∃ b, a (Fin.last d) = b := ⟨_, rfl⟩
       have hbA := ha (Fin.last d)
@@ -121,6 +130,11 @@ theorem back (hA : 1 ≤ A) (hM : 1 ≤ M)
       · simpa using hy
       · simpa using (Dvd.intro_left (L : ℤ) (by push_cast; rfl)).trans (h.mod i)
   have hmod := h.mod
+  obtain ⟨B, hB⟩ : ∃ B : ℤ, (L * A : ℤ) * ∑ i, |w i| + (L * C + 1) = B := ⟨_, rfl⟩
+  have B0 : 0 ≤ B := by rw [← hB]; positivity
+  have low : ∀ (a : Fin d → ℤ) (c : ℤ), (∀ i, |a i| ≤ L * A) → |c| ≤ L * C + 1 → |lin a c w| ≤ B := fun a c ha hc =>
+    hB ▸ abs_lin_le ha hc w
+  rw [hB]
   by_cases hex : ∃ g : ℤ, ∃ (a : Fin d → ℤ) (c : ℤ), (∀ i, |a i| ≤ L * A) ∧ |c| ≤ L * C + 1 ∧ g = lin a c v ∧ g < L * x
   · obtain ⟨g, ⟨a₀, c₀, ha₀, hc₀, rfl, hg⟩, hmax⟩ := Int.exists_greatest_of_bdd
       (P := fun g => ∃ (a : Fin d → ℤ) (c : ℤ), (∀ i, |a i| ≤ L * A) ∧ |c| ≤ L * C + 1 ∧ g = lin a c v ∧ g < L * x)
@@ -139,7 +153,13 @@ theorem back (hA : 1 ≤ A) (hM : 1 ≤ M)
     obtain ⟨j', hj'⟩ : (L * M : ℤ) ∣ lin a₀ c₀ v - lin a₀ c₀ w := by
       have := lin_mod hmod a₀ c₀; push_cast at this; exact this
     have hy : (L : ℤ) * (x - M * (j + j')) = lin a₀ c₀ w + r := by linear_combination hδ + hj + hj'
-    refine ⟨x - M * (j + j'), ⟨j + j', by ring⟩, fun a c ha hc => ?_⟩
+    refine ⟨x - M * (j + j'), ?_, ⟨j + j', by ring⟩, fun a c ha hc => ?_⟩
+    · have b := abs_le.1 (low a₀ c₀ ha₀ hc₀)
+      have hL1 : (1 : ℤ) ≤ L := hL0'
+      have h1 : |x - M * (j + j')| ≤ L * |x - M * (j + j')| := le_mul_of_one_le_left (abs_nonneg _) hL1
+      have h2 : |(L : ℤ) * (x - M * (j + j'))| = L * |x - M * (j + j')| := by rw [abs_mul, abs_of_pos hL0']
+      rw [← h2, hy] at h1
+      exact h1.trans (abs_le.2 ⟨by linarith, by linarith⟩)
     rw [hy]
     -- compare the form `(a, c)` with the greatest one
     have cmp : ∀ e : ℤ, |e| ≤ L * M → (0 < lin a c v - lin a₀ c₀ v + e ↔ 0 < lin a c w - lin a₀ c₀ w + e) := by
@@ -165,26 +185,24 @@ theorem back (hA : 1 ≤ A) (hM : 1 ≤ M)
       omega
   · push Not at hex
     -- all forms are at least `L x`: go far to the left
-    obtain ⟨B, hB⟩ : ∃ B : ℤ, (L * A : ℤ) * ∑ i, |w i| + (L * C + 1) = B := ⟨_, rfl⟩
-    have low : ∀ (a : Fin d → ℤ) (c : ℤ), (∀ i, |a i| ≤ L * A) → |c| ≤ L * C + 1 → -B ≤ lin a c w := by
-      intro a c ha hc
-      have h1 : |∑ i, a i * w i| ≤ L * A * ∑ i, |w i| := by
-        refine (abs_sum_le_sum_abs _ _).trans ?_
-        rw [mul_sum]
-        refine sum_le_sum fun i _ => ?_
-        rw [abs_mul]; exact mul_le_mul_of_nonneg_right (ha i) (abs_nonneg _)
-      have h2 := (abs_le.1 h1).1
-      have h3 := (abs_le.1 hc).1
-      unfold lin; linarith
-    have B0 : 0 ≤ B := by rw [← hB]; positivity
-    refine ⟨x - M * (|x| + B), ⟨|x| + B, by ring⟩, fun a c ha hc => ⟨fun hlt => ?_, fun hlt => ?_⟩⟩
+    obtain ⟨e, he⟩ : ∃ e, (-B - x) % (M : ℤ) = e := ⟨_, rfl⟩
+    have e0 : 0 ≤ e := he ▸ Int.emod_nonneg _ hM0'.ne'
+    have e1 : e < M := he ▸ Int.emod_lt_of_pos _ hM0'
+    have hML : (M : ℤ) ≤ L * M := le_mul_of_one_le_left hM0'.le hL0'
+    refine ⟨-B - e, abs_le.2 ⟨by linarith, by linarith⟩, ?_, fun a c ha hc => ⟨fun hlt => ?_, fun hlt => ?_⟩⟩
+    · have := Int.emod_add_mul_ediv (-B - x) (M : ℤ)
+      exact ⟨-((-B - x) / M), by rw [he] at this; linear_combination this⟩
     · exact absurd hlt (not_lt.2 (hex _ a c ha hc rfl))
     · exfalso
-      have l := low a c ha hc
-      have k1 : |x| + B ≤ M * (|x| + B) := by nlinarith [abs_nonneg x]
-      have k2 : x - M * (|x| + B) ≤ -B := by have := le_abs_self x; linarith
-      have k3 : (L : ℤ) * (x - M * (|x| + B)) ≤ -B := by nlinarith
+      have l := (abs_le.1 (low a c ha hc)).1
+      have k3 : (L : ℤ) * (-B - e) ≤ -B := by nlinarith
       linarith
+
+/-- One more coordinate. -/
+theorem back (hA : 1 ≤ A) (hM : 1 ≤ M)
+    (h : Eqv (2 * (A.factorial * A)) (2 * (A.factorial * C + 1) + A.factorial * M) (A.factorial * M) v w) (x : ℤ) :
+    ∃ y, Eqv A C M (Fin.snoc v x : Fin (d + 1) → ℤ) (Fin.snoc w y) :=
+  (back_bdd hA hM h x).imp fun _ h => h.1
 
 /-- The parameters needed for one more coordinate. -/
 def up (q : ℕ × ℕ × ℕ) : ℕ × ℕ × ℕ :=

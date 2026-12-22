@@ -135,7 +135,10 @@ lemma pt_inj {k : ℕ} : Function.Injective (pt k) := by
   have h2 : i % k = j % k := by have := (Prod.mk.inj h).2; exact_mod_cast this
   rw [← Nat.div_add_mod i k, ← Nat.div_add_mod j k, h1, h2]
 
-lemma pt_mem {n k : ℕ} (hk : 1 ≤ k) {P : Pt} : InStrip n k P ↔ ∃ i < n * k, pt k i = P := by
+lemma pt_mem {n k : ℕ} {P : Pt} : InStrip n k P ↔ ∃ i < n * k, pt k i = P := by
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · simp only [InStrip, mul_zero]
+    exact ⟨fun h => by omega, fun ⟨i, hi, _⟩ => by omega⟩
   constructor
   · intro h
     simp only [InStrip] at h
@@ -156,56 +159,70 @@ lemma pt_mem {n k : ℕ} (hk : 1 ≤ k) {P : Pt} : InStrip n k P ↔ ∃ i < n *
     simp only [InStrip, pt]
     rw [hx] at h1 ⊢; omega
 
+/-- The set of points with mask `m`. -/
+def cells (m n k : ℕ) : Finset Pt := ((range (n * k)).filter fun i => m / 2 ^ i % 2 = 1).image (pt k)
+
+lemma pt_cells {m n k i : ℕ} : pt k i ∈ cells m n k ↔ i < n * k ∧ m / 2 ^ i % 2 = 1 := by
+  rw [cells, mem_image]
+  constructor
+  · rintro ⟨j, hj, h⟩
+    rw [pt_inj h] at hj; simpa using hj
+  · intro h; exact ⟨i, by simpa using h, rfl⟩
+
+lemma cells_strip {m n k : ℕ} : ∀ P ∈ cells m n k, InStrip n k P := by
+  intro P hP
+  obtain ⟨i, hi, rfl⟩ := mem_image.1 hP
+  exact pt_mem.2 ⟨i, mem_range.1 (mem_filter.1 hi).1, rfl⟩
+
+lemma card_cells (m n k : ℕ) : #(cells m n k) = cnt m (n * k) := by
+  rw [cells, card_image_of_injective _ pt_inj, card_filter]
+  refine sum_congr rfl fun i _ => ?_
+  have := Nat.mod_two_eq_zero_or_one (m / 2 ^ i)
+  split_ifs <;> omega
+
+lemma exists_mask {n k : ℕ} {S : Finset Pt} (h : ∀ P ∈ S, InStrip n k P) : ∃ m < 2 ^ (n * k), cells m n k = S := by
+  classical
+  obtain ⟨m, hm⟩ : ∃ m, Nat.ofBits (fun i : Fin (n * k) => decide (pt k i ∈ S)) = m := ⟨_, rfl⟩
+  have bit : ∀ i < n * k, m / 2 ^ i % 2 = 1 ↔ pt k i ∈ S := by
+    intro i hi
+    have := Nat.testBit_ofBits_lt (fun i : Fin (n * k) => decide (pt k i ∈ S)) i hi
+    rw [hm, Nat.testBit_eq_decide_div_mod_eq] at this
+    simpa using this
+  refine ⟨m, hm ▸ Nat.ofBits_lt_two_pow _, ?_⟩
+  ext P
+  constructor
+  · intro hP
+    obtain ⟨i, hi, rfl⟩ := pt_mem.1 (cells_strip P hP)
+    exact (bit i hi).1 (pt_cells.1 hP).2
+  · intro hP
+    obtain ⟨i, hi, rfl⟩ := pt_mem.1 (h P hP)
+    exact pt_cells.2 ⟨hi, (bit i hi).2 hP⟩
+
 lemma iso_pt (k i j l : ℕ) : nIso (i / k) (i % k) (j / k) (j % k) (l / k) (l % k) ↔ IsIso (pt k i) (pt k j) (pt k l) := by
   rw [nIso_iff, ← isIso_translate _ _ _ (1, 0)]
   simp [pt]
 
-lemma has_iff {n k : ℕ} (hk : 1 ≤ k) (c : ℕ) :
+lemma has_iff {n k : ℕ} (c : ℕ) :
     Has n k c ↔ ∃ S : Finset Pt, (∀ P ∈ S, InStrip n k P) ∧ IsoFree (S : Set Pt) ∧ #S = c := by
-  classical
+  have key : ∀ m, good m (n * k) k ↔ IsoFree (cells m n k : Set Pt) := by
+    intro m
+    constructor
+    · intro hg A hA B hB C hC
+      obtain ⟨i, -, rfl⟩ := pt_mem.1 (cells_strip A (mem_coe.1 hA))
+      obtain ⟨j, -, rfl⟩ := pt_mem.1 (cells_strip B (mem_coe.1 hB))
+      obtain ⟨l, -, rfl⟩ := pt_mem.1 (cells_strip C (mem_coe.1 hC))
+      rw [mem_coe, pt_cells] at hA hB hC
+      rw [← iso_pt]
+      exact hg i hA.1 j hB.1 l hC.1 hA.2 hB.2 hC.2
+    · intro h i hi j hj l hl a b c
+      rw [iso_pt]
+      exact h _ (mem_coe.2 (pt_cells.2 ⟨hi, a⟩)) _ (mem_coe.2 (pt_cells.2 ⟨hj, b⟩)) _ (mem_coe.2 (pt_cells.2 ⟨hl, c⟩))
   constructor
   · rintro ⟨m, -, hc, hg⟩
-    refine ⟨((range (n * k)).filter fun i => m / 2 ^ i % 2 = 1).image (pt k), fun P hP => ?_, ?_, ?_⟩
-    · obtain ⟨i, hi, rfl⟩ := mem_image.1 hP
-      exact (pt_mem hk).2 ⟨i, mem_range.1 (mem_filter.1 hi).1, rfl⟩
-    · intro A hA B hB C hC
-      obtain ⟨i, hi, rfl⟩ := mem_image.1 (mem_coe.1 hA)
-      obtain ⟨j, hj, rfl⟩ := mem_image.1 (mem_coe.1 hB)
-      obtain ⟨l, hl, rfl⟩ := mem_image.1 (mem_coe.1 hC)
-      rw [mem_filter, mem_range] at hi hj hl
-      rw [← iso_pt]
-      exact hg i hi.1 j hj.1 l hl.1 hi.2 hj.2 hl.2
-    · rw [card_image_of_injective _ pt_inj, card_filter, ← hc]
-      refine sum_congr rfl fun i _ => ?_
-      have := Nat.mod_two_eq_zero_or_one (m / 2 ^ i)
-      split_ifs <;> omega
+    exact ⟨cells m n k, cells_strip, (key m).1 hg, (card_cells m n k).trans hc⟩
   · rintro ⟨S, h1, h2, h3⟩
-    obtain ⟨m, hm⟩ : ∃ m, Nat.ofBits (fun i : Fin (n * k) => decide (pt k i ∈ S)) = m := ⟨_, rfl⟩
-    have bit : ∀ i < n * k, m / 2 ^ i % 2 = 1 ↔ pt k i ∈ S := by
-      intro i hi
-      have := Nat.testBit_ofBits_lt (fun i : Fin (n * k) => decide (pt k i ∈ S)) i hi
-      rw [hm, Nat.testBit_eq_decide_div_mod_eq] at this
-      simpa using this
-    refine ⟨m, hm ▸ Nat.ofBits_lt_two_pow _, ?_, fun i hi j hj l hl a b c => ?_⟩
-    · rw [← h3]
-      have : S = ((range (n * k)).filter fun i => pt k i ∈ S).image (pt k) := by
-        ext P
-        rw [mem_image]
-        constructor
-        · intro hP
-          obtain ⟨i, hi, rfl⟩ := (pt_mem hk).1 (h1 P hP)
-          exact ⟨i, mem_filter.2 ⟨mem_range.2 hi, hP⟩, rfl⟩
-        · rintro ⟨i, hi, rfl⟩; exact (mem_filter.1 hi).2
-      rw [this, card_image_of_injective _ pt_inj, card_filter]
-      refine sum_congr rfl fun i hi => ?_
-      have b := bit i (mem_range.1 hi)
-      have := Nat.mod_two_eq_zero_or_one (m / 2 ^ i)
-      split_ifs with h
-      · exact b.2 h
-      · have : m / 2 ^ i % 2 ≠ 1 := fun e => h (b.1 e)
-        omega
-    · rw [iso_pt]
-      exact h2 _ (mem_coe.2 ((bit i hi).1 a)) _ (mem_coe.2 ((bit j hj).1 b)) _ (mem_coe.2 ((bit l hl).1 c))
+    obtain ⟨m, hm, rfl⟩ := exists_mask h1
+    exact ⟨m, hm, (card_cells m n k).symm.trans h3, (key m).2 h2⟩
 
 /-- `T(n,k)` is a primitive recursive function of `(n,k)`. -/
 theorem T_primrec : Primrec₂ fun n k => T Iso n k := by
@@ -221,10 +238,10 @@ theorem T_primrec : Primrec₂ fun n k => T Iso n k := by
     rw [hS.1]; rfl
   obtain ⟨⟨S, h1, h2, h3⟩, h4⟩ := T_iso_spec hk n
   apply le_antisymm
-  · have h0 : Has n k 0 := (has_iff hk 0).2 ⟨∅, by simp, by intro A hA; simp at hA, rfl⟩
-    obtain ⟨S', a, b, c⟩ := (has_iff hk _).1 (Nat.findGreatest_spec (P := fun c => Has n k c) (Nat.zero_le (n * k)) h0)
+  · have h0 : Has n k 0 := (has_iff 0).2 ⟨∅, by simp, by intro A hA; simp at hA, rfl⟩
+    obtain ⟨S', a, b, c⟩ := (has_iff _).1 (Nat.findGreatest_spec (P := fun c => Has n k c) (Nat.zero_le (n * k)) h0)
     rw [← c]; exact h4 S' a b
-  · refine Nat.le_findGreatest ?_ ((has_iff hk _).2 ⟨S, h1, h2, h3⟩)
+  · refine Nat.le_findGreatest ?_ ((has_iff _).2 ⟨S, h1, h2, h3⟩)
     rw [← h3]
     have := card_le_card (mem_strip.2 h1)
     rw [card_product, Int.card_Icc, Int.card_Ico] at this
@@ -358,21 +375,32 @@ def Ck (k : ℕ) : ℕ := Cb (2 * (k * k) + 1)
 
 lemma Ck_prim : Primrec Ck := Cb_prim.comp (pAdd (pMul (pC 2) (pMul .id .id)) (pC 1))
 
+lemma par_prim : Primrec fun x : (ℕ × ℕ) × ℕ × ℕ × ℕ => par x.1.1 (Ck x.1.1) x.1.2 x.2 := by
+  have k : Primrec fun x : (ℕ × ℕ) × ℕ × ℕ × ℕ => x.1.1 := Primrec.fst.comp Primrec.fst
+  have s : Primrec fun x : (ℕ × ℕ) × ℕ × ℕ × ℕ => x.1.2 := Primrec.snd.comp Primrec.fst
+  have q1 : Primrec fun x : (ℕ × ℕ) × ℕ × ℕ × ℕ => x.2.1 := Primrec.fst.comp Primrec.snd
+  have q2 : Primrec fun x : (ℕ × ℕ) × ℕ × ℕ × ℕ => x.2.2.1 := Primrec.fst.comp (Primrec.snd.comp Primrec.snd)
+  have q3 : Primrec fun x : (ℕ × ℕ) × ℕ × ℕ × ℕ => x.2.2.2 := Primrec.snd.comp (Primrec.snd.comp Primrec.snd)
+  have hnum : Primrec fun x : (ℕ × ℕ) × ℕ × ℕ × ℕ => num x.1.1 (Ck x.1.1) + 1 := by
+    unfold num
+    have a := pMul (pMul (pC 4) (pMul k k)) (Ck_prim.comp k)
+    exact pAdd (pAdd (pMul (pC 2) (pAdd a (pMul (pMul (pC 2) k) (pAdd a (pC 1))))) (pC 1)) (pC 1)
+  have hq : Primrec fun x : (ℕ × ℕ) × ℕ × ℕ × ℕ => ((x.2.1 + 1, x.2.2.1 + 1, per x.1.1 * x.2.2.2) : ℕ × ℕ × ℕ) :=
+    (pAdd q1 (pC 1)).pair ((pAdd q2 (pC 1)).pair (pMul (per_prim.comp k) q3))
+  have hup : Primrec₂ fun (_ : (ℕ × ℕ) × ℕ × ℕ × ℕ) (q : ℕ × ℕ × ℕ) => up q := up_prim.comp Primrec.snd
+  exact Primrec.nat_iterate hnum (Primrec.nat_iterate (pAdd s (pC 1)) hq hup) hup
+
 /-- Threshold and period for `k` rows. -/
 def pk (k : ℕ) : ℕ × ℕ × ℕ := par k (Ck k) 3 (rq 1 k)
 
 lemma pk_prim : Primrec pk := by
-  have hkk : Primrec fun k : ℕ => k * k := pMul .id .id
-  have hnum : Primrec fun k => num k (Ck k) + 1 := by
-    unfold num
-    have a := pMul (pMul (pC 4) hkk) Ck_prim
-    exact pAdd (pAdd (pMul (pC 2) (pAdd a (pMul (pMul (pC 2) .id) (pAdd a (pC 1))))) (pC 1)) (pC 1)
-  have hq : Primrec fun k => (((rq 1 k).1 + 1, (rq 1 k).2.1 + 1, per k * (rq 1 k).2.2) : ℕ × ℕ × ℕ) := by
+  have hq : Primrec fun k => rq 1 k := by
     unfold rq
-    exact (pAdd (pAdd (pMul (pC 2) .id) (pC 4)) (pC 1)).pair
-      ((pAdd (pAdd (pMul (pC 1) hkk) (pC 1)) (pC 1)).pair (pMul per_prim (pC 1)))
-  have hup : Primrec₂ fun (_ : ℕ) (q : ℕ × ℕ × ℕ) => up q := up_prim.comp Primrec.snd
-  exact Primrec.nat_iterate hnum (Primrec.nat_iterate (pC 4) hq hup) hup
+    exact (pAdd (pMul (pC 2) .id) (pC 4)).pair ((pAdd (pMul (pC 1) (pMul .id .id)) (pC 1)).pair (pC 1))
+  have h := par_prim.comp ((Primrec.id.pair (pC 3)).pair hq)
+  dsimp only [id] at h
+  unfold pk
+  exact h
 
 def N0 (k : ℕ) : ℕ := (pk k).2.1 + 1
 def P0 (k : ℕ) : ℕ := (pk k).2.2
@@ -396,6 +424,32 @@ theorem effective : Primrec₂ (fun n k => T Iso n k) ∧ ∃ N P : ℕ → ℕ,
     ∀ k, 1 ≤ k → 1 ≤ P k ∧ ∀ n, N k ≤ n → T Iso (n + P k) k = T Iso n k + P k :=
   ⟨T_primrec, N0, P0, N0_prim, P0_prim, fun k hk => ⟨P0_pos k, fun _ hn => T_period hk hn⟩⟩
 
+/-- The limiting excess of a function with bounded and eventually periodic excess. -/
+lemma limit_excess {t : ℕ → ℕ} {N P C : ℕ} (hP : 1 ≤ P) (hb : ∀ n, n ≤ t n ∧ t n ≤ n + C) (hp : ∀ n, N ≤ n → t (n + P) = t n + P)
+    [DecidablePred fun c => ∃ i < P, t (N + i) = N + i + c] :
+    (∃ n0, ∀ n, n0 ≤ n → t n ≤ n + Nat.findGreatest (fun c => ∃ i < P, t (N + i) = N + i + c) C) ∧
+    ∀ m, ∃ n, m ≤ n ∧ t n = n + Nat.findGreatest (fun c => ∃ i < P, t (N + i) = N + i + c) C := by
+  have shift : ∀ j i, t (N + i + j * P) = t (N + i) + j * P := by
+    intro j i
+    induction j with
+    | zero => simp
+    | succ j ih =>
+      have e : N + i + (j + 1) * P = N + i + j * P + P := by ring
+      rw [e, hp _ (by omega), ih]; ring
+  refine ⟨⟨N, fun n hn => ?_⟩, fun m => ?_⟩
+  · obtain ⟨i, j, hi, hj⟩ : ∃ i j, i < P ∧ n = N + i + j * P :=
+      ⟨(n - N) % P, (n - N) / P, Nat.mod_lt _ hP, by
+        have := Nat.mod_add_div (n - N) P; rw [mul_comm ((n - N) / P)]; omega⟩
+    have b := hb (N + i)
+    have := Nat.le_findGreatest (P := fun c => ∃ i < P, t (N + i) = N + i + c) (n := C) (m := t (N + i) - (N + i)) (by omega)
+      ⟨i, hi, by omega⟩
+    rw [hj, shift]; omega
+  · have b := hb (N + 0)
+    obtain ⟨i, _, hi⟩ := Nat.findGreatest_spec (P := fun c => ∃ i < P, t (N + i) = N + i + c) (n := C)
+      (m := t (N + 0) - (N + 0)) (by omega) ⟨0, by omega, by omega⟩
+    refine ⟨N + i + m * P, by nlinarith, ?_⟩
+    rw [shift, hi]; ring
+
 /-- **The limiting excess is computable**: there is a primitive recursive `e` such that, for every `k ≥ 1`, `T(n,k) - n ≤ e k` for
 all large `n`, with equality for arbitrarily large `n`. -/
 theorem excess_computable : ∃ e : ℕ → ℕ, Primrec e ∧ ∀ k, 1 ≤ k →
@@ -409,28 +463,14 @@ theorem excess_computable : ∃ e : ℕ → ℕ, Primrec e ∧ ∀ k, 1 ≤ k �
     exact pEq (T_primrec.comp hn hk) (pAdd hn (Primrec.snd.comp Primrec.snd))
   refine ⟨fun k => Nat.findGreatest (R k) (2 * (k * k) * Ck k), Primrec.nat_findGreatest (pMul (pMul (pC 2) (pMul .id .id)) Ck_prim) hR,
     fun k hk => ?_⟩
-  dsimp only
-  have shift : ∀ j i, T Iso (N0 k + i + j * P0 k) k = T Iso (N0 k + i) k + j * P0 k := by
-    intro j i
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      have e : N0 k + i + (j + 1) * P0 k = N0 k + i + j * P0 k + P0 k := by ring
-      rw [e, T_period hk (by omega), ih]; ring
+  have hper : ∀ n, N0 k ≤ n → T Iso (n + P0 k) k = T Iso n k + P0 k := fun n hn => T_period hk hn
+  have hb := T_bounds hk
   have hP := P0_pos k
-  refine ⟨⟨N0 k, fun n hn => ?_⟩, fun m => ?_⟩
-  · obtain ⟨i, j, hi, hj⟩ : ∃ i j, i < P0 k ∧ n = N0 k + i + j * P0 k :=
-      ⟨(n - N0 k) % P0 k, (n - N0 k) / P0 k, Nat.mod_lt _ hP, by
-        have := Nat.mod_add_div (n - N0 k) (P0 k); rw [mul_comm ((n - N0 k) / P0 k)]; omega⟩
-    have b := T_bounds hk (N0 k + i)
-    have := Nat.le_findGreatest (P := R k) (n := 2 * (k * k) * Ck k) (m := T Iso (N0 k + i) k - (N0 k + i)) (by omega)
-      ⟨i, hi, by omega⟩
-    rw [hj, shift]; omega
-  · have b := T_bounds hk (N0 k + 0)
-    obtain ⟨i, _, hi⟩ := Nat.findGreatest_spec (P := R k) (n := 2 * (k * k) * Ck k) (m := T Iso (N0 k + 0) k - (N0 k + 0)) (by omega)
-      ⟨0, by omega, by omega⟩
-    refine ⟨N0 k + i + m * P0 k, by nlinarith, ?_⟩
-    rw [shift, hi]; ring
+  simp only [R]
+  generalize 2 * (k * k) * Ck k = C at hb ⊢
+  generalize N0 k = N at hper ⊢
+  generalize P0 k = P at hper hP ⊢
+  exact limit_excess (t := fun n => T Iso n k) hP hb hper
 
 end Effective
 end IsoStrip

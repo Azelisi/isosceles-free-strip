@@ -29,3 +29,4 @@ import IsoStrip.Effective
 import IsoStrip.Shapes
 import IsoStrip.Examples
 import IsoStrip.Upper
+import IsoStrip.Formula

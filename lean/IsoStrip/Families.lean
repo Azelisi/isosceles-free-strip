@@ -36,7 +36,7 @@ lemma free_iso {S : Set Pt} : Free Iso S ↔ IsoFree S := by
   fin_cases i <;> assumption
 
 lemma rect_alpha (lam : ℝ) (k : ℕ) : HasAlpha k (Rect lam) := by
-  intro a b m y y' hab hm hy _ _ _ _
+  intro a b m y y' _ _ hab hm hy _ _ _ _
   refine ⟨![(m, y'), (a, y), (b, y)], ⟨?_, Or.inl ?_⟩, fun i => ?_⟩
   · have : cross (m, y') (a, y) (b, y) = (y - y') * (a - b) := by simp only [cross]; ring
     change cross (m, y') (a, y) (b, y) ≠ 0

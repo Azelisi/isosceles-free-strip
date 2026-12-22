@@ -32,12 +32,15 @@ and `Quot.sound`.
 | `thm:bounded` | `bounded_excess` (core: `core_bound`) | `Bounded.lean` | `T(n,k) ≤ n + C_k` for every `k`; uses only type α (`alpha_mid`) |
 | `cor:special` | `few_special_columns` | `Bounded.lean` | `|S| ≥ n` ⇒ boundedly many empty columns and columns with ≥ 2 points |
 | `thm:growth` | `Growth.growth`, `Growth.growth_rate`, `Growth.excess_unbounded` | `Growth.lean`, `GrowthRate.lean` | `T(n, p_f + 1) ≥ n + f - 1` for the prime construction; `T(n,k) ≥ n + c k / log k`; Chebyshev's bounds from Mathlib |
-| `lem:stretch`, `lem:cover`, `thm:structure` | `Blocks.ap_of_run`, `Blocks.cover`, `Blocks.structure_thm` | `Blocks.lean` | for sets without triangles of type α and with `|S| ≥ n`; constants differ from the paper |
-| `thm:periodic` | `Periodic.eventually_periodic` (core: `Periodic.transfer`, `Periodic.periodic`) | `Back.lean`, `Periodic.lean`, `Families.lean` | `T(n+p,k) = T(n,k) + p` for `n ≥ n0` |
+| `lem:stretch`, `lem:cover`, `thm:structure` | `Blocks.ap_of_run`, `Blocks.cover`, `Blocks.structure_thm` | `Blocks.lean` | for sets without triangles of type α and with `|S| ≥ n` |
+| `lem:back` | `Back.back_bdd`, `Back.back_iter` | `Back.lean` | explicit parameters and an explicit bound for the partner |
+| `prop:transfer`, second part of `thm:general` | `Periodic.transfer`, `Periodic.periodic` | `Periodic.lean` | explicit threshold and period |
+| `lem:stable`, `thm:periodic` | `Periodic.rect_stable`, `Periodic.eventually_periodic` | `Families.lean` | `T(n+p,k) = T(n,k) + p` for `n ≥ n0` |
 | `thm:effective` | `Effective.effective`, `Effective.excess_computable` | `Effective.lean` | `T`, the threshold, the period and the limiting excess are primitive recursive |
-| `thm:general` | `Periodic.general` | `Presburger.lean` | Presburger definability in the sense of Mathlib; computability from the formulas is not formalized |
+| `lem:formula`, `thm:geneff` | `Formula.holds_congr`, `Formula.HB_iff`, `Formula.general_effective` | `Formula.lean` | computability for general families; a formula is given as a word |
+| bounds and periodicity for definable families | `Periodic.general` | `Presburger.lean` | Presburger definability in the sense of Mathlib |
 | `cor:rect` | `Periodic.rect_lattice` | `Families.lean` | cells `1 × √lam`, every real `lam > 0` |
-| `prop:seven`, `prop:nine` | `Examples.seven`, `Examples.nine` | `Shapes.lean`, `Examples.lean` | `lem:pump` is replaced by a finite list of shapes |
+| `prop:seven`, `prop:nine` | `Examples.seven`, `Examples.nine` | `Shapes.lean`, `Examples.lean` | a finite list of shapes is checked by the kernel |
 | upper bound for `E(k)` | `Upper.upper` | `Upper.lean` | conditional: `StrongRoth` (Kelley–Meka, Bloom–Sisask) is a hypothesis |
 | `thm:n+2` | `card_le` | `ThreeRows.lean` | `T(n,3) ≤ n + 2` for every `n ≥ 0`; kernel-checked certificate |
 | lower bound, even `n` | `wu_even` (`lowerSet_isoFree`) | `ThreeLower.lean` | `T(n,3) = n + 2` for even `n ≥ 6` |
@@ -107,6 +110,15 @@ points, and `Iso` is the family of isosceles triangles (`T_iso_spec`).
 - `Periodic.transfer`: if `n` and `n'` are equivalent, a set for `n` gives a set for `n'` with the same excess. The ends of the blocks are moved
   with `back`, and a member of `F` in the new set is pulled back to the old one.
 - `Periodic.periodic`: the explicit threshold and period are `(par k C0 s q).2.1` and `(par k C0 s q).2.2`.
+
+### Computability for general families (`Formula.lean`)
+
+`Formula.Fm` are the formulas of `(ℕ, +, <)`; the atoms are inequalities between linear forms with natural coefficients. `Fm.Holds` is the truth of
+a formula, `Fm.code` its word (a list of symbols in Polish notation), and `fam s φ` the family of `s`-tuples of points defined by `φ`, whose variables are first the `s` columns, then the `s` rows.
+
+- `holds_congr`: the truth of `φ` depends only on the inequalities and congruences with the parameters `φ.dep`; a quantifier costs one `Back.up`.
+- `HB_iff`: the quantifiers can be bounded explicitly (this uses `Back.back_bdd`).
+- `general_effective`: primitive recursive functions of the word of `φ`, of `s` and `k` (and `n`) give `T (fam s φ) n k`, a threshold, a period and the limiting excess.
 
 ### Three rows (`ThreeRows.lean`, `ThreeLower.lean`, `ThreeOdd.lean`)
 

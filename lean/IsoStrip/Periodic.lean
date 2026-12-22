@@ -76,9 +76,9 @@ def Stable (q : ℕ × ℕ × ℕ) (k : ℕ) (F : (Fin s → Pt) → Prop) : Pro
   ∀ r : Fin s → ℤ, (∀ i, 0 ≤ r i ∧ r i < k) → ∀ v w : Fin s → ℤ, (∀ i, 1 ≤ v i) → (∀ i, 1 ≤ w i) → E q v w →
     F (fun i => (v i, r i)) → F (fun i => (w i, r i))
 
-/-- `F` contains all triangles of type (α) in the rows `[0,k)`. -/
+/-- `F` contains all triangles of type (α) in the columns `≥ 1` and the rows `[0,k)`. -/
 def HasAlpha (k : ℕ) (F : (Fin s → Pt) → Prop) : Prop :=
-  ∀ a b m y y' : ℤ, a ≠ b → a + b = 2 * m → y' ≠ y → 0 ≤ y → y < k → 0 ≤ y' → y' < k →
+  ∀ a b m y y' : ℤ, 1 ≤ a → 1 ≤ b → a ≠ b → a + b = 2 * m → y' ≠ y → 0 ≤ y → y < k → 0 ≤ y' → y' < k →
     ∃ P : Fin s → Pt, F P ∧ ∀ i, P i = (a, y) ∨ P i = (b, y) ∨ P i = (m, y')
 
 lemma alphaFree_of_free {k n : ℕ} {F : (Fin s → Pt) → Prop} (hF : HasAlpha k F) {S : Set Pt} (hS : ∀ P ∈ S, InStrip n k P)
@@ -86,8 +86,9 @@ lemma alphaFree_of_free {k n : ℕ} {F : (Fin s → Pt) → Prop} (hF : HasAlpha
   intro a b m y y' hab hm hy ha hb hc
   have h1 := hS _ ha
   have h2 := hS _ hc
-  simp only [InStrip] at h1 h2
-  obtain ⟨P, hP, hP'⟩ := hF a b m y y' hab hm hy h1.2.2.1 h1.2.2.2 h2.2.2.1 h2.2.2.2
+  have h3 := hS _ hb
+  simp only [InStrip] at h1 h2 h3
+  obtain ⟨P, hP, hP'⟩ := hF a b m y y' h1.1 h3.1 hab hm hy h1.2.2.1 h1.2.2.2 h2.2.2.1 h2.2.2.2
   refine h P (fun i => ?_) hP
   rcases hP' i with e | e | e <;> rw [e] <;> assumption
 
