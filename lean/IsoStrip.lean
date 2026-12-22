@@ -12,3 +12,4 @@ import IsoStrip.ThreeOdd
 import IsoStrip.TwoRows
 import IsoStrip.ThreeExtremal
 import IsoStrip.Four.Main
+import IsoStrip.Four.Odd

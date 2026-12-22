@@ -1,4 +1,4 @@
-# IsoStrip: Lean 4 formalization of `strip3.tex`
+# IsoStrip: Lean 4 formalization
 
 Lean 4.37.1, Mathlib `v4.37.1`. Build:
 
@@ -38,6 +38,7 @@ and `Quot.sound`.
 | `cor:extremal3` | `extremal_even` | `ThreeExtremal.lean` | even `n ≥ 8`, `#S = n + 2` ⇒ `S` is `lowerSet n` or its reflection (`reflSet`) |
 | `thm:two` via `rem:two` | `two_rows` | `TwoRows.lean` | `T(n,2) = n` for `n ≥ 4` |
 | `thm:four` via `rem:four` | `Four.card_le`, `Four.even_eq` | `Four/Main.lean` | `T(n,4) ≤ n + 2` for `n ≥ 2`; `= n + 2` for even `n ≥ 6` |
+| `thm:four-odd` via `rem:four-odd` | `Four.card_le_odd`, `Four.odd_eq` | `Four/Odd.lean` | `T(n,4) = n + 1` for odd `n ≥ 15` |
 
 ### `lem:long`
 
@@ -133,6 +134,12 @@ set (`idx`, `skey`, `walk`) and gets `#S ≤ n + 3`; `TightData.lean` (from `gen
 and `Tight.lean` exclude `#S = n + 3` for `n ≥ 2` by the pattern induction of `rem:four`. `Main.lean`
 combines them. Building all of `Four/` takes about 30 minutes of CPU; do not build more than three
 certificate files at once on a machine with 32 GB.
+
+Odd `n`: `OddDefs.lean` defines a search over the first 36 columns (`explore`) and a check that the 702
+shapes `H r^a s^b T` of `OddData.lean` (from `gen_four_odd.cpp 36 9 file`) are closed under adding a
+column (`shStep`); `OddCert.lean` runs both in the kernel (about 2.5 minutes, 10 GB). `Odd.lean`
+proves by strong induction on `n` that every prefix of a set with `n + 2` points is a node of the search or
+has a shape from the list (`OInv`, `stepK_sound`), and none of odd length `L ≥ 15` has `L + 2` points.
 
 ## Differences from the paper
 
