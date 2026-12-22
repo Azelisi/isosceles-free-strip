@@ -14,6 +14,8 @@ Five rows: T(n,5) is determined for every n, and T(n,5) = n+2 for all n ≥ 22. 
 
 Any number of rows: T(n,k) − n is bounded for every fixed k (Roth's theorem + Plünnecke–Ruzsa + Ruzsa's modelling argument); formally verified in Lean (lean/IsoStrip/AddComb.lean, lean/IsoStrip/Bounded.lean).
 
+The excess grows with the number of rows: there is c > 0 such that T(n,k) ≥ n + c·k/log k for all large k and all n ≥ 1, also verified in Lean (`IsoStrip.Growth.growth_rate`, lean/IsoStrip/Growth.lean, lean/IsoStrip/GrowthRate.lean).
+
 Lean also verifies Wu's conjecture for three rows completely: T(n,3) ≤ n+2 for all n, T(n,3) = n+2 for even n ≥ 6 and T(n,3) = n+1 for odd n ≥ 5 (lean/IsoStrip/ThreeRows.lean, ThreeLower.lean, ThreeOdd.lean; kernel-checked certificates, standard axioms only). It also verifies T(n,2) = n for n ≥ 4 (TwoRows.lean), the list of extremal three-row sets for even n ≥ 8 (ThreeExtremal.lean), and, for four rows, T(n,4) ≤ n+2 for n ≥ 2 with equality for even n ≥ 6, T(n,4) = n+1 for odd n ≥ 15, the values for all smaller n (`T4_eq`), and the complete list of the 2n+16 extremal four-row sets for even n ≥ 14 (`extremal`, `extremal_card`) (lean/IsoStrip/Four/), and T(n,5) for every n ≥ 1 (lean/IsoStrip/Five/).
 
 Wu's Conjecture 1 (T(n,k) ≤ n+k−2 for even n and k ≥ 2n) is false for n = 6: T(6,12) = 17 and T(6,17) = 22 exceed k+4. These values are already in the b-file of A271914; `check_six.py` verifies the two witnesses. By `strip 6 75`, T(6,k) ≤ k+4 for 18 ≤ k ≤ 75 and T(6,k) = k+3 for 35 ≤ k ≤ 75.

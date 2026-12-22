@@ -31,6 +31,7 @@ and `Quot.sound`.
 | `lem:roth` | `large_doubling` (core: `ruzsa_model`) | `AddComb.lean` | Roth (`roth_3ap_theorem`) and Plünnecke–Ruzsa from Mathlib; the modelling argument is proved here |
 | `thm:bounded` | `bounded_excess` (core: `core_bound`) | `Bounded.lean` | `T(n,k) ≤ n + C_k` for every `k`; uses only type α (`alpha_mid`) |
 | `cor:special` | `few_special_columns` | `Bounded.lean` | `|S| ≥ n` ⇒ boundedly many empty columns and columns with ≥ 2 points |
+| `thm:growth` | `Growth.growth`, `Growth.growth_rate`, `Growth.excess_unbounded` | `Growth.lean`, `GrowthRate.lean` | `T(n, p_f + 1) ≥ n + f - 1` for the prime construction; `T(n,k) ≥ n + c k / log k`; Chebyshev's bounds from Mathlib |
 | `thm:n+2` | `card_le` | `ThreeRows.lean` | `T(n,3) ≤ n + 2` for every `n ≥ 0`; kernel-checked certificate |
 | lower bound, even `n` | `wu_even` (`lowerSet_isoFree`) | `ThreeLower.lean` | `T(n,3) = n + 2` for even `n ≥ 6` |
 | `thm:odd`, `lem:patterns` | `card_le_odd` (`Inv`, `inv_step`), `wu_odd` | `ThreeOdd.lean` | `T(n,3) ≤ n + 1` for odd `n ≥ 3`, `= n + 1` for odd `n ≥ 5` |

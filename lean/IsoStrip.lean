@@ -18,3 +18,5 @@ import IsoStrip.Four.Small
 import IsoStrip.Four.Even
 import IsoStrip.Four.EvenSets
 import IsoStrip.Five.Main
+import IsoStrip.Growth
+import IsoStrip.GrowthRate
