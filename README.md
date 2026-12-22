@@ -59,6 +59,8 @@ Two proofs of Wu's three-row conjecture were public before this repository: http
 | `tall.cpp` | Growth of the excess with the number of rows: checks all triples of the prime construction (args: factor for the number of columns, shift of the steps, primes) | `g++ -O2 -static -o tall tall.cpp && ./tall 2.2 0 97 101 107 113` | `excess=3 bad=0`, steps 4672 4882 5296 5722 |
 | `check_six.py` | Counterexamples to Wu's Conjecture 1 for six rows: all triples of two explicit sets | `python check_six.py` | `6x12: 17 points, isosceles triangles: 0`; `6x17: 22 points, isosceles triangles: 0` |
 | `prefix_check.py` | Independent re-implementation of the prefix enumeration | `python prefix_check.py 26` | 8/7 prefixes per length, tails periodic |
+| `runlen.cpp` | Longest isosceles-free word with one point per column and neighbouring columns in different rows (prop:runs) | `g++ -O2 -static -o runlen runlen.cpp && ./runlen 11 600` | k = 2..11: L = 2, 3, 6, 10, 11, 23, 40, 57, 70, 70 |
+| `runlen_check.py` | Independent breadth-first version of `runlen` | `python runlen_check.py 8` | the same values for k = 2..8 |
 
 ## Notes
 
