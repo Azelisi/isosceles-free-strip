@@ -33,6 +33,8 @@ and `Quot.sound`.
 | `cor:special` | `few_special_columns` | `Bounded.lean` | `|S| ≥ n` ⇒ boundedly many empty columns and columns with ≥ 2 points |
 | `thm:growth` | `Growth.growth`, `Growth.growth_rate`, `Growth.excess_unbounded` | `Growth.lean`, `GrowthRate.lean` | `T(n, p_f + 1) ≥ n + f - 1` for the prime construction; `T(n,k) ≥ n + c k / log k`; Chebyshev's bounds from Mathlib |
 | `lem:stretch`, `lem:cover`, `thm:structure` | `Blocks.ap_of_run`, `Blocks.cover`, `Blocks.structure_thm` | `Blocks.lean` | for sets without triangles of type α and with `|S| ≥ n` |
+| `lem:tworows` | `Remarks.two_rows` | `Remarks.lean` | two rows contain together at most `n + 3` points |
+| `prop:behrend` | `Remarks.alpha_excess` | `Remarks.lean` | triangles of type α alone allow an excess of `exp((log k)^2/64)`; Behrend's bound from Mathlib |
 | `lem:back` | `Back.back_bdd`, `Back.back_iter` | `Back.lean` | explicit parameters and an explicit bound for the partner |
 | `prop:transfer`, second part of `thm:general` | `Periodic.transfer`, `Periodic.periodic` | `Periodic.lean` | explicit threshold and period |
 | `lem:stable`, `thm:periodic` | `Periodic.rect_stable`, `Periodic.eventually_periodic` | `Families.lean` | `T(n+p,k) = T(n,k) + p` for `n ≥ n0` |
@@ -95,7 +97,7 @@ column `x` (`fc_side`).
 `#Z ≤ 4 #Z'` has a map `f : ℤ → ZMod N` with `f a + f c = f b + f e → a + c = b + e` on `Z'`.`
 `bounded_excess k`: `∃ C, ∀ n S, S ⊆ [1,n] × [0,k) → IsoFree S → #S ≤ n + C`.`
 `few_special_columns k`: under `n ≤ #S` also `#(emptyCols n k S) ≤ C` and `#(multiCols n k S) ≤ C`.`
-The formal constant uses `k*k` pairs instead of `k(k-1)/2`.
+The constant is `2 k^2 C(2k^2+1)`, as in the paper.
 
 ### Periodicity (`Back.lean`, `Blocks.lean`, `Periodic.lean`)
 

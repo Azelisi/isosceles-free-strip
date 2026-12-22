@@ -30,3 +30,4 @@ import IsoStrip.Shapes
 import IsoStrip.Examples
 import IsoStrip.Upper
 import IsoStrip.Formula
+import IsoStrip.Remarks
