@@ -14,6 +14,8 @@ import IsoStrip
 #print axioms IsoStrip.Periodic.eventually_periodic
 #print axioms IsoStrip.Effective.effective
 #print axioms IsoStrip.Formula.general_effective
+#print axioms IsoStrip.Growth.growth
+#print axioms IsoStrip.Growth.growth_two_eventually
 #print axioms IsoStrip.Growth.growth_rate
 #print axioms IsoStrip.Examples.seven
 #print axioms IsoStrip.Examples.nine

@@ -36,7 +36,7 @@ A plain `lake build` compiles several large files at once and can need more than
 | `lem:roth` | `large_doubling` (core: `ruzsa_model`) | `AddComb.lean` | Roth (`roth_3ap_theorem`) and Plünnecke–Ruzsa from Mathlib; the modelling argument is proved here |
 | `thm:bounded` | `bounded_excess` (core: `core_bound`) | `Bounded.lean` | `T(n,k) ≤ n + C_k` for every `k`; uses only type α (`alpha_mid`) |
 | `cor:special` | `few_special_columns` | `Bounded.lean` | `|S| ≥ n` ⇒ boundedly many empty columns and columns with ≥ 2 points |
-| `thm:growth` | `Growth.growth`, `Growth.growth_rate`, `Growth.excess_unbounded` | `Growth.lean`, `GrowthRate.lean` | `T(n, p_f + 1) ≥ n + f - 1` for the prime construction; `T(n,k) ≥ n + c k / log k`; Chebyshev's bounds from Mathlib |
+| `lem:steps`, `thm:growth` | `Growth.key`, `Growth.growth`, `Growth.growth_two_eventually`, `Growth.growth_rate`, `Growth.excess_unbounded` | `Growth.lean`, `GrowthRate.lean` | (a) `T(n,k) ≥ n + |P| - 1` for all `n ≥ 1`; (b) `T(n,k) ≥ n + |P| + |Q| - 2` for all large `n`; `T(n,k) ≥ n + (1/200) k / log k` for large `k` with Chebyshev's bounds from Mathlib (the constant `1/2` of the paper uses the prime number theorem and is not formalized) |
 | `lem:stretch`, `lem:cover`, `thm:structure` | `Blocks.ap_of_run`, `Blocks.cover`, `Blocks.structure_thm` | `Blocks.lean` | for sets without triangles of type α and with `|S| ≥ n` |
 | `lem:tworows` | `Remarks.two_rows` | `Remarks.lean` | two rows contain together at most `n + 3` points |
 | `prop:runs` for `k ≤ 8` | `Runs.runs`, `Runs.len_sharp` | `Runs.lean`, `RunsAll.lean` | blocks with more than `L_k` columns lie in one row; `L_k` is optimal for words; the search runs in the kernel |

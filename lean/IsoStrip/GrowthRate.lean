@@ -14,45 +14,26 @@ namespace Growth
 
 open Real Filter
 
-/-- Every second element of a set of odd primes in a short interval. -/
-lemma primes_of_finset {T : Finset ℕ} {f : ℕ} (hf : 1 ≤ f) (hT : 2 * f ≤ T.card) (hp : ∀ q ∈ T, q.Prime)
-    {y : ℝ} (hy : 16 * (f : ℝ) ≤ y) (hy0 : 10 ≤ y) (h1 : ∀ q ∈ T, y < q) (h2 : ∀ q ∈ T, (q : ℝ) ≤ 6 / 5 * y) :
-    ∃ p : ℕ → ℤ, Primes f p ∧ ∃ q ∈ T, p f = q := by
-  let e : ℕ → ℕ := fun j => if h : j < T.card then T.orderEmbOfFin rfl ⟨j, h⟩ else 0
-  have em : ∀ j < T.card, e j ∈ T := fun j hj => by
-    simp only [e, dite_eq_left hj]; exact Finset.orderEmbOfFin_mem _ _ _
-  have es : ∀ j, j + 1 < T.card → e j < e (j + 1) := fun j hj => by
-    simp only [e, dite_eq_left hj, dite_eq_left (show j < T.card by omega)]
-    exact (T.orderEmbOfFin rfl).strictMono (by simp [Fin.lt_def])
-  have eo : ∀ j < T.card, e j % 2 = 1 := fun j hj => by
-    have a := h1 _ (em j hj)
-    have : (2 : ℝ) < e j := by linarith
-    have : 2 < e j := by exact_mod_cast this
-    rcases (hp _ (em j hj)).eq_two_or_odd with h | h <;> omega
-  refine ⟨fun i => (e (2 * (i - 1)) : ℤ), ⟨hf, ?_, ?_, ?_, ?_, ?_⟩, _, em (2 * (f - 1)) (by omega), rfl⟩
-  · intro i a b; exact ⟨_, hp _ (em _ (by omega)), rfl⟩
-  · intro i a b; have := eo (2 * (i - 1)) (by omega); omega
-  · intro i a b
-    have a1 := es (2 * (i - 1)) (by omega)
-    have a2 := es (2 * (i - 1) + 1) (by omega)
-    have b1 := eo (2 * (i - 1)) (by omega)
-    have b2 := eo (2 * (i - 1) + 1) (by omega)
-    have b3 := eo (2 * (i - 1) + 1 + 1) (by omega)
-    have : 2 * (i + 1 - 1) = 2 * (i - 1) + 1 + 1 := by omega
-    show (e (2 * (i - 1)) : ℤ) + 4 ≤ (e (2 * (i + 1 - 1)) : ℤ)
-    rw [this]; omega
-  · have a := h1 _ (em (2 * (1 - 1)) (by omega))
-    have : (16 * (f : ℝ)) ≤ (e (2 * (1 - 1)) : ℝ) := by linarith
-    exact_mod_cast this
-  · have a := h1 _ (em (2 * (1 - 1)) (by omega))
-    have b := h2 _ (em (2 * (f - 1)) (by omega))
-    have hf0 : (0 : ℝ) ≤ f := by positivity
-    have : 2 * (e (2 * (f - 1)) : ℝ) ^ 2 < 3 * ((e (2 * (1 - 1)) : ℝ) ^ 2 - 4 * (f : ℝ) ^ 2 - 1) := by
-      have b' : (e (2 * (f - 1)) : ℝ) ^ 2 ≤ (6 / 5 * y) ^ 2 := pow_le_pow_left₀ (by positivity) b 2
-      have a' : y ^ 2 ≤ (e (2 * (1 - 1)) : ℝ) ^ 2 := pow_le_pow_left₀ (by linarith) a.le 2
-      have f' : (16 * (f : ℝ)) ^ 2 ≤ y ^ 2 := pow_le_pow_left₀ (by positivity) hy 2
+/-- The primes in a short interval form an end. -/
+lemma end_of_finset {T : Finset ℕ} (hT : T.Nonempty) (hp : ∀ q ∈ T, q.Prime) {y : ℝ} (hy0 : 10 ≤ y) (h1 : ∀ q ∈ T, y < q)
+    (h2 : ∀ q ∈ T, (q : ℝ) ≤ 6 / 5 * y) : ∃ c : ℤ, 1 ≤ c ∧ End T c := by
+  obtain ⟨r, hr, hmin⟩ := T.exists_min_image id hT
+  have r0 : 0 < r := (hp r hr).pos
+  refine ⟨(r : ℤ) ^ 2, by have : (0 : ℤ) < r := by exact_mod_cast r0
+                          nlinarith, hp, fun q hq => ?_, fun q hq => ?_, fun q hq => ?_⟩
+  · have a := h1 q hq
+    have : (2 : ℝ) < q := by linarith
+    have : 2 < q := by exact_mod_cast this
+    rcases (hp q hq).eq_two_or_odd with h | h <;> omega
+  · have a := h1 r hr
+    have b := h2 q hq
+    have : (q : ℝ) ^ 2 < 2 * (r : ℝ) ^ 2 := by
+      have b' : (q : ℝ) ^ 2 ≤ (6 / 5 * y) ^ 2 := pow_le_pow_left₀ (by positivity) b 2
+      have a' : y ^ 2 ≤ (r : ℝ) ^ 2 := pow_le_pow_left₀ (by linarith) a.le 2
       nlinarith
     exact_mod_cast this
+  · have : r ≤ q := hmin q hq
+    exact pow_le_pow_left₀ (by positivity) (by exact_mod_cast this) 2
 
 /-- One of 12 intervals of ratio `6/5` contains many primes. -/
 lemma many_primes {N : ℕ} (hN : 1000 ≤ N) (hl : log N ≤ 1 / 1000 * √N) :
@@ -156,7 +137,7 @@ theorem growth_rate : ∃ c : ℝ, 0 < c ∧ ∃ K : ℕ, ∀ k : ℕ, K ≤ k �
   obtain ⟨K, hK1, hK2⟩ : ∃ K : ℕ, X + 1 ≤ K ∧ (1001 : ℝ) ≤ K := by
     obtain ⟨K, hK⟩ := exists_nat_ge (max (X + 1) 1001)
     exact ⟨K, (le_max_left _ _).trans hK, (le_max_right _ _).trans hK⟩
-  refine ⟨1 / 1000, by norm_num, K, fun k hk n hn => ?_⟩
+  refine ⟨1 / 200, by norm_num, K, fun k hk n hn => ?_⟩
   have hk' : (K : ℝ) ≤ k := by exact_mod_cast hk
   obtain ⟨N, rfl⟩ : ∃ N, k = N + 1 := ⟨k - 1, by
     have : (0 : ℝ) < k := by linarith
@@ -173,36 +154,27 @@ theorem growth_rate : ∃ c : ℝ, 0 < c ∧ ∃ K : ℕ, ∀ k : ℕ, K ≤ k �
     exact log_le_log (exp_pos 1) (by linarith [exp_one_lt_d9])
   have hl0 : 0 < log N := by linarith
   obtain ⟨y, hy, T, hT, hc⟩ := many_primes hN hl
-  -- the number of steps
-  obtain ⟨q, hq⟩ : ∃ q : ℝ, (N : ℝ) / (160 * log N) = q := ⟨_, rfl⟩
-  have hqe : q * (160 * log N) = N := by rw [← hq]; field_simp
-  have q6 : 6 ≤ q := by
+  obtain ⟨q, hq⟩ : ∃ q : ℝ, (N : ℝ) / (48 * log N) = q := ⟨_, rfl⟩
+  have hqe : q * (48 * log N) = N := by rw [← hq]; field_simp
+  have q2 : 2 ≤ q := by
     by_contra hh
     nlinarith
-  have hqN : 160 * q ≤ N := by nlinarith
-  have hf1 := Nat.floor_le (show 0 ≤ q by linarith)
-  have hf2 := Nat.lt_floor_add_one q
-  have h3 : (N : ℝ) / (48 * log N) = 160 / 48 * q := by rw [← hq]; field_simp
-  rw [h3] at hc
-  obtain ⟨p, hp, r, hrT, hpr⟩ := primes_of_finset (T := T) (f := ⌊q⌋₊) (Nat.le_floor (by norm_num; linarith))
-    (by
-      have : (2 * ⌊q⌋₊ : ℝ) ≤ T.card := by linarith
-      exact_mod_cast this)
-    (fun q hq => (hT q hq).1) (y := y) (by linarith) (by linarith) (fun q hq => (hT q hq).2.2.1) (fun q hq => (hT q hq).2.2.2)
-  obtain ⟨S, s1, s2, s3⟩ := growth hp n hn
-  refine ⟨S, fun P hP => ?_, s2, ?_⟩
-  · have a := s1 P hP
-    have b := (hT r hrT).2.1
-    rw [hpr] at a
-    simp only [InStrip] at a ⊢
-    push_cast; omega
-  · have s3' : (S.card : ℝ) + 1 = n + ⌊q⌋₊ := by exact_mod_cast s3
-    have m : log N ≤ log ((N + 1 : ℕ) : ℝ) := log_le_log (by linarith) (by push_cast; linarith)
-    have a : ((N + 1 : ℕ) : ℝ) / log ((N + 1 : ℕ) : ℝ) ≤ 2 * N / log N :=
-      div_le_div₀ (by linarith) (by push_cast; linarith) hl0 m
-    have b : 2 * (N : ℝ) / log N = 320 * q := by rw [← hq]; field_simp; norm_num
-    rw [b] at a
-    linarith
+  rw [hq] at hc
+  have hne : T.Nonempty := by
+    rw [← Finset.card_pos]
+    have : (0 : ℝ) < T.card := by linarith
+    exact_mod_cast this
+  obtain ⟨c, c1, hE⟩ := end_of_finset hne (fun q hq => (hT q hq).1) (y := y) (by linarith) (fun q hq => (hT q hq).2.2.1)
+    (fun q hq => (hT q hq).2.2.2)
+  obtain ⟨S, s1, s2, s3⟩ := growth (K := N) hE c1 (by exact_mod_cast (show 1 ≤ N by omega)) (fun q hq => by exact_mod_cast (hT q hq).2.1) n hn
+  refine ⟨S, fun P hP => by simpa using s1 P hP, s2, ?_⟩
+  have s3' : (S.card : ℝ) + 1 = n + T.card := by exact_mod_cast s3
+  have m : log N ≤ log ((N + 1 : ℕ) : ℝ) := log_le_log (by linarith) (by push_cast; linarith)
+  have a : ((N + 1 : ℕ) : ℝ) / log ((N + 1 : ℕ) : ℝ) ≤ 2 * N / log N :=
+    div_le_div₀ (by linarith) (by push_cast; linarith) hl0 m
+  have b : 2 * (N : ℝ) / log N = 96 * q := by rw [← hq]; field_simp; norm_num
+  rw [b] at a
+  linarith
 
 /-- The excess is unbounded: for every `m` there is a number of rows `k` with `T(n,k) ≥ n + m` for all `n ≥ 1`. -/
 theorem excess_unbounded (m : ℕ) : ∃ k : ℕ, ∀ n : ℕ, 1 ≤ n →
