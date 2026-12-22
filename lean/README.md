@@ -37,6 +37,7 @@ and `Quot.sound`.
 | `thm:main` (Wu's conjecture) | `wu` | `ThreeOdd.lean` | for `n ≥ 5`: `T(n,3) = n + 2` (even `n`), `n + 1` (odd `n`) |
 | `cor:extremal3` | `extremal_even` | `ThreeExtremal.lean` | even `n ≥ 8`, `#S = n + 2` ⇒ `S` is `lowerSet n` or its reflection (`reflSet`) |
 | `thm:two` via `rem:two` | `two_rows` | `TwoRows.lean` | `T(n,2) = n` for `n ≥ 4` |
+| `thm:four` via `rem:four` | `Four.card_le`, `Four.even_eq` | `Four/Main.lean` | `T(n,4) ≤ n + 2` for `n ≥ 2`; `= n + 2` for even `n ≥ 6` |
 
 ### `lem:long`
 
@@ -119,6 +120,19 @@ potential `0` at the end, the frame `(3, 4, [3])` and its reflection `(6, 1, [6]
 `two_rows` (`TwoRows.lean`): `PHI2`, `WIT2` (from `gen_two.cpp`) give a potential for columns in rows `0, 1`
 with `phi2 0 = 1` (`cert2`), so `#S ≤ n + 1`; if `#S = n + 1` all steps are tight, and `start2` checks all
 `4^4` choices of the first four columns. The lower bound is a full row (collinear).
+
+### Four rows (`Four/`)
+
+`Data.lean` (7 MB, from `gen_four.cpp 256 > IsoStrip/Four/Data.lean`) holds 75,555 records in 296
+blocks: the key of a state (six columns of four bits and four flags), its potential `phiI ≤ 3`, and for
+each of the 16 columns either the next state or a witness (a flag with two points of the new column, or
+three points of the window). `Defs.lean` defines the check `okI`; `Cert0.lean` … `Cert11.lean` check
+it block by block with `decide +kernel` (one theorem per block keeps the kernel's memory at about 6 GB
+per file; about two minutes per file). `Bound.lean` follows the certificate along an isosceles-free
+set (`idx`, `skey`, `walk`) and gets `#S ≤ n + 3`; `TightData.lean` (from `gen_four.cpp 256 file`)
+and `Tight.lean` exclude `#S = n + 3` for `n ≥ 2` by the pattern induction of `rem:four`. `Main.lean`
+combines them. Building all of `Four/` takes about 30 minutes of CPU; do not build more than three
+certificate files at once on a machine with 32 GB.
 
 ## Differences from the paper
 
