@@ -1,5 +1,5 @@
 import IsoStrip.Four.TightData
-import IsoStrip.Types
+import IsoStrip.Triangles.Types
 
 /-!
 # Four rows: `T(n,4) ≤ n + 2` for `n ≥ 2`, assuming the certificate

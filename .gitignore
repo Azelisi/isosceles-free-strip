@@ -1,7 +1,6 @@
+/build/
 *.exe
-strip
-equality
-prefix
-*.txt
-__pycache__/
 *.bin
+__pycache__/
+/lean/.lake/
+/lean/axioms.txt

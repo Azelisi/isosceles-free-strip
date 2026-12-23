@@ -28,7 +28,7 @@ jobs:
       - name: Build the largest files one at a time
         working-directory: lean
         run: |
-          for m in RunsAll Four.EvenCert Four.OddCert Four.Small Examples Effective Formula; do
+          for m in Bounded.RunsAll Four.EvenCert Four.OddCert Four.EvenLoc Four.Small Growth.Examples Periodic.Effective Periodic.Formula; do
             lake build IsoStrip.$m
           done
       - name: Build everything
@@ -41,8 +41,10 @@ jobs:
           python3 - <<'PY'
           import re
           s = open('axioms.txt').read()
-          found = re.findall(r"depends on axioms: \[([^\]]*)\]", s)
-          bad = {a.strip() for x in found for a in x.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
-          n = open('Axioms.lean').read().count('#print axioms')
-          assert len(found) == n and not bad, (len(found), n, bad)
+          names = re.findall(r'#print axioms (\S+)', open('Axioms.lean').read())
+          used = dict(re.findall(r"'(\S+)' depends on axioms: \[([^\]]*)\]", s))
+          free = re.findall(r"'(\S+)' does not depend on any axioms", s)
+          bad = {a.strip() for x in used.values() for a in x.split(',')} - {'propext', 'Classical.choice', 'Quot.sound'}
+          assert {*used, *free} == set(names) and not bad, (set(names) - {*used, *free}, bad)
+          print(len(names), 'theorems, standard axioms only')
           PY

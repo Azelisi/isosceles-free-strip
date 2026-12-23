@@ -1,5 +1,5 @@
 import IsoStrip.Four.Tight
-import IsoStrip.ThreeOdd
+import IsoStrip.Three.Odd
 import IsoStrip.Four.Cert0
 import IsoStrip.Four.Cert1
 import IsoStrip.Four.Cert2

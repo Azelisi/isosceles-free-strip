@@ -1,5 +1,5 @@
 import Mathlib.Tactic
-import IsoStrip.Types
+import IsoStrip.Triangles.Types
 import IsoStrip.Five.Defs
 
 /-! # Five rows: soundness of the search -/

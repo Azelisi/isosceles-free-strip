@@ -1,35 +1,42 @@
+-- The main theorems of both papers, stated in one place
+import IsoStrip.MainResults
+
+-- Definitions and elementary facts about triangles
 import IsoStrip.Basic
-import IsoStrip.Elementary
-import IsoStrip.Long
-import IsoStrip.Types
-import IsoStrip.Cut
-import IsoStrip.FullCol
-import IsoStrip.AddComb
-import IsoStrip.Bounded
-import IsoStrip.ThreeRows
-import IsoStrip.ThreeLower
-import IsoStrip.ThreeOdd
-import IsoStrip.TwoRows
-import IsoStrip.ThreeExtremal
+import IsoStrip.Triangles.Types
+import IsoStrip.Triangles.Long
+
+-- Paper A: exact values for two to five rows
+import IsoStrip.Two.Main
+import IsoStrip.Three.Upper
+import IsoStrip.Three.Lower
+import IsoStrip.Three.Odd
+import IsoStrip.Three.Extremal
 import IsoStrip.Four.Main
-import IsoStrip.Four.Search
 import IsoStrip.Four.Odd
 import IsoStrip.Four.Small
-import IsoStrip.Four.Even
 import IsoStrip.Four.EvenSets
 import IsoStrip.Five.Main
-import IsoStrip.Growth
-import IsoStrip.GrowthRate
-import IsoStrip.Back
-import IsoStrip.Blocks
-import IsoStrip.Periodic
-import IsoStrip.Families
-import IsoStrip.Presburger
-import IsoStrip.Effective
-import IsoStrip.Shapes
-import IsoStrip.Examples
-import IsoStrip.Upper
-import IsoStrip.Formula
-import IsoStrip.Remarks
-import IsoStrip.Runs
-import IsoStrip.RunsAll
+
+-- Paper B: bounded excess and blocks
+import IsoStrip.Bounded.AddComb
+import IsoStrip.Bounded.Main
+import IsoStrip.Bounded.Blocks
+import IsoStrip.Bounded.Runs
+import IsoStrip.Bounded.RunsAll
+
+-- Paper B: periodicity and computability
+import IsoStrip.Periodic.Back
+import IsoStrip.Periodic.Main
+import IsoStrip.Periodic.Families
+import IsoStrip.Periodic.Presburger
+import IsoStrip.Periodic.Effective
+import IsoStrip.Periodic.Formula
+
+-- Paper B: growth of the excess
+import IsoStrip.Growth.Main
+import IsoStrip.Growth.Rate
+import IsoStrip.Growth.Shapes
+import IsoStrip.Growth.Examples
+import IsoStrip.Growth.Remarks
+import IsoStrip.Growth.Upper

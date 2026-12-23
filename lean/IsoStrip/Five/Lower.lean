@@ -1,4 +1,4 @@
-import IsoStrip.Long
+import IsoStrip.Triangles.Long
 import IsoStrip.Four.Main
 import IsoStrip.Five.Basics
 
